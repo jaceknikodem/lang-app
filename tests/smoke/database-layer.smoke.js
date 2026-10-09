@@ -106,6 +106,26 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
     async () => (await db.getWordProcessingInfo(wordId)).processingStatus === 'queued'
   );
 
+  // --- dictionary lookups must use the LOWER(word) index, not scan the table
+  {
+    const Database = require('better-sqlite3');
+    const { initializeSchema } = require('../../dist/main/main/database/schema.js');
+    const raw = new Database(':memory:');
+    initializeSchema(raw);
+    raw
+      .prepare('INSERT INTO dict (word, pos, glosses, lang) VALUES (?, ?, ?, ?)')
+      .run('Comer', 'verb', '["to eat"]', 'spanish');
+    const plan = raw
+      .prepare('EXPLAIN QUERY PLAN SELECT word FROM dict WHERE LOWER(word) = LOWER(?) AND lang = ?')
+      .all('comer', 'spanish')
+      .map((r) => r.detail)
+      .join(' ');
+    await ok('dict lookup uses idx_dict_lang_lower_word', () =>
+      plan.includes('idx_dict_lang_lower_word')
+    );
+    raw.close();
+  }
+
   // --- stats / tracking / dictionary
   await ok(
     'getStudyStats',

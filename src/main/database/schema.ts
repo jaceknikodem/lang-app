@@ -279,6 +279,9 @@ export function initializeSchema(db: Database.Database): void {
   db.exec(`CREATE INDEX IF NOT EXISTS idx_sentences_word_id ON sentences(word_id)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_progress_when_studied ON progress(when_studied)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_word_lang ON dict(word, lang)`);
+  // lookupDictionary matches on LOWER(word); without this expression index SQLite scans the
+  // whole dict table (millions of rows) on the main thread for every lookup.
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_dict_lang_lower_word ON dict(lang, LOWER(word))`);
   db.exec(
     `CREATE INDEX IF NOT EXISTS idx_word_generation_queue_status ON word_generation_queue(status, updated_at)`
   );
