@@ -1,22 +1,27 @@
-import { Word } from '../../shared/types/core.js';
-import { SchedulerEngine, SchedulerEngineUpdate } from './engine.js';
+import { SchedulerEngine, SchedulerEngineUpdate, SrsState } from './engine.js';
 import { SRSReviewResult } from './srs-algorithm.js';
 import { differenceInDays, addDays } from 'date-fns';
 const DEFAULT_DIFFICULTY = 5;
 const DEFAULT_STABILITY = 1;
 const MAX_DIFFICULTY = 10;
 const MIN_DIFFICULTY = 1;
+// Caps growth so dates stay valid and long-neglected items still resurface within a year.
+const MAX_STABILITY_DAYS = 365;
+// Higher difficulty = harder item, so failing raises it and answering easily lowers it.
 const DIFFICULTY_ADJUSTMENTS: Record<0 | 1 | 2 | 3, number> = {
-  0: -1.0,
-  1: -0.4,
+  0: 1.0,
+  1: 0.4,
   2: 0,
-  3: 0.3,
+  3: -0.3,
 };
-const TARGET_RETENTION: Record<0 | 1 | 2 | 3, number> = {
-  0: 0.5,
+// Stability is the number of days until the next review at a "good" rating; the rating
+// scales it. (Deriving the interval from -stability * ln(retention) gave ~0.05 * stability
+// for easy answers, so intervals never grew past one day.)
+const INTERVAL_MULTIPLIER: Record<0 | 1 | 2 | 3, number> = {
+  0: 1,
   1: 0.8,
-  2: 0.9,
-  3: 0.95,
+  2: 1,
+  3: 1.3,
 };
 const STRENGTH_DELTA: Record<0 | 1 | 2 | 3, number> = {
   0: -30,
@@ -54,7 +59,7 @@ export class FsrsEngine implements SchedulerEngine {
     };
   }
 
-  update(word: Word, review: SRSReviewResult, now: Date): SchedulerEngineUpdate {
+  update(word: SrsState, review: SRSReviewResult, now: Date): SchedulerEngineUpdate {
     const recall = review.recall;
     const previousDifficulty = word.fsrsDifficulty ?? DEFAULT_DIFFICULTY;
     const previousStability = Math.max(word.fsrsStability ?? DEFAULT_STABILITY, 0.1);
@@ -92,8 +97,8 @@ export class FsrsEngine implements SchedulerEngine {
       newStability = clamp(rawStability, 0.4, maxStability);
     }
 
-    const targetRetention = TARGET_RETENTION[recall];
-    const rawIntervalDays = -newStability * Math.log(targetRetention);
+    newStability = Math.min(newStability, MAX_STABILITY_DAYS);
+    const rawIntervalDays = newStability * INTERVAL_MULTIPLIER[recall];
     const scheduledIntervalDays = recall === 0 ? 1 : Math.max(1, Math.round(rawIntervalDays));
 
     const intervalWithFuzz = this.applyIntervalFuzz(scheduledIntervalDays, recall);
@@ -122,11 +127,11 @@ export class FsrsEngine implements SchedulerEngine {
     return result;
   }
 
-  isDue(word: Word, now: Date): boolean {
+  isDue(word: SrsState, now: Date): boolean {
     return word.nextDue <= now;
   }
 
-  sortByPriority(words: Word[], now: Date): Word[] {
+  sortByPriority<T extends SrsState>(words: T[], now: Date): T[] {
     return [...words].sort((a, b) => {
       const priorityA = this.computePriorityScore(a, now);
       const priorityB = this.computePriorityScore(b, now);
@@ -134,7 +139,7 @@ export class FsrsEngine implements SchedulerEngine {
     });
   }
 
-  private computePriorityScore(word: Word, now: Date): number {
+  private computePriorityScore(word: SrsState, now: Date): number {
     const stability = Math.max(word.fsrsStability ?? DEFAULT_STABILITY, 0.1);
     const difficulty = word.fsrsDifficulty ?? DEFAULT_DIFFICULTY;
     const overdueDays = differenceInDays(now, word.nextDue);
@@ -143,7 +148,7 @@ export class FsrsEngine implements SchedulerEngine {
     const dueBonus = overdueDays > 0 ? overdueDays + 1 : 0;
     const futurePenalty = overdueDays <= 0 ? -retrievability : 0;
     const stabilityPenalty = stability / 10;
-    const difficultyBonus = (10 - difficulty) / 10;
+    const difficultyBonus = difficulty / 10;
     const lapsePenalty = (word.fsrsLapses ?? 0) * 0.2;
 
     return dueBonus + futurePenalty + difficultyBonus - stabilityPenalty - lapsePenalty;
