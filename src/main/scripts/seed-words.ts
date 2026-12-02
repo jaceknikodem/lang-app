@@ -4,10 +4,9 @@ import { existsSync } from 'fs';
 import { SQLiteDatabaseLayer } from '../database/database-layer.js';
 import { ContentGenerator } from '../llm/content-generator.js';
 import { AudioService } from '../audio/audio-service.js';
-import { LLMFactory } from '../llm/llm-factory.js';
+import { createLlmClientFromSettings } from './script-llm.js';
 import { WordGenerationRunner } from '../jobs/word-generation-runner.js';
 import { appConfig } from '../../shared/config/index.js';
-import type { LLMProvider } from '../llm/llm-factory.js';
 import os from 'os';
 
 const DB_PATH = join(
@@ -34,27 +33,7 @@ async function main() {
   const db = new SQLiteDatabaseLayer({ databasePath: DB_PATH, enableWAL: true, timeout: 5000 });
   await db.initialize();
 
-  const storedProvider = await db.getSetting('llm_provider');
-  const provider: LLMProvider =
-    storedProvider === 'gemini' || storedProvider === 'ollama' || storedProvider === 'mlx-lm'
-      ? (storedProvider as LLMProvider)
-      : 'ollama';
-
-  let geminiApiKey = '';
-  let mlxLmBaseUrl: string | undefined;
-  if (provider === 'gemini') {
-    geminiApiKey = (await db.getSetting('gemini_api_key')) || '';
-  } else if (provider === 'mlx-lm') {
-    mlxLmBaseUrl = (await db.getSetting('mlx_lm_base_url')) || undefined;
-  }
-
-  const llmClient =
-    provider === 'gemini'
-      ? LLMFactory.createGeminiClient(geminiApiKey)
-      : provider === 'mlx-lm'
-        ? LLMFactory.createMlxLmClient(mlxLmBaseUrl ? { baseUrl: mlxLmBaseUrl } : undefined)
-        : LLMFactory.createOllamaClient();
-  llmClient.setDatabaseLayer(db);
+  const { llmClient, provider, geminiApiKey, mlxLmBaseUrl } = await createLlmClientFromSettings(db);
 
   const language = appConfig.defaultLanguage;
   const contentGenerator = new ContentGenerator(llmClient, {

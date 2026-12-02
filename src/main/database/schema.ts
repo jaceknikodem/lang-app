@@ -192,6 +192,50 @@ export function initializeSchema(db: Database.Database): void {
   `);
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS grammar_patterns (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pattern TEXT NOT NULL UNIQUE,
+      explanation TEXT NOT NULL,
+      strength REAL DEFAULT 20,
+      interval_days INTEGER DEFAULT 1,
+      ease_factor REAL DEFAULT 2.5,
+      last_review DATETIME,
+      next_due DATETIME,
+      fsrs_difficulty REAL DEFAULT 5.0,
+      fsrs_stability REAL DEFAULT 1.0,
+      fsrs_lapses INTEGER DEFAULT 0,
+      fsrs_last_rating INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS grammar_examples (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pattern_id INTEGER NOT NULL REFERENCES grammar_patterns(id) ON DELETE CASCADE,
+      ja TEXT NOT NULL,
+      en TEXT NOT NULL,
+      audio_path TEXT,
+      last_shown DATETIME,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (pattern_id, ja)
+    )
+  `);
+  // Added after the table existed; keeps databases created before pronunciation was stored working.
+  addColumnIfNotExists(db, 'grammar_examples', 'pronunciation', 'TEXT');
+  addColumnIfNotExists(db, 'grammar_patterns', 'skipped', 'BOOLEAN DEFAULT FALSE');
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS grammar_reviews (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      pattern_id INTEGER NOT NULL REFERENCES grammar_patterns(id) ON DELETE CASCADE,
+      example_id INTEGER REFERENCES grammar_examples(id) ON DELETE SET NULL,
+      recall_rating INTEGER NOT NULL,  -- 0=failed, 1=hard, 2=good, 3=easy
+      created_at DATETIME NOT NULL
+    )
+  `);
+
+  db.exec(`
     CREATE TABLE IF NOT EXISTS learning_sessions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       mode TEXT NOT NULL,  -- 'learning', 'quiz', 'dialog', 'flow'
@@ -271,6 +315,13 @@ export function initializeSchema(db: Database.Database): void {
   db.exec(`CREATE INDEX IF NOT EXISTS idx_words_last_studied ON words(last_studied)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_words_known_ignored ON words(known, ignored)`);
   db.exec(`CREATE INDEX IF NOT EXISTS idx_words_next_due ON words(next_due)`);
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_grammar_patterns_next_due ON grammar_patterns(next_due)`);
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_grammar_examples_pattern_id ON grammar_examples(pattern_id)`
+  );
+  db.exec(
+    `CREATE INDEX IF NOT EXISTS idx_grammar_reviews_pattern_id ON grammar_reviews(pattern_id)`
+  );
   db.exec(`CREATE INDEX IF NOT EXISTS idx_words_srs_review ON words(next_due, strength)`);
   db.exec(
     `CREATE INDEX IF NOT EXISTS idx_words_fsrs_state ON words(fsrs_stability, fsrs_difficulty)`

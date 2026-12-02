@@ -10,6 +10,8 @@ import { LLMClient, ContentGenerator, LLMFactory } from '../llm/index.js';
 import { AudioService } from '../audio/audio-service.js';
 import { LifecycleManager, UpdateManager } from '../lifecycle/index.js';
 import { SRSService } from '../srs/srs-service.js';
+import { GrammarService } from '../grammar/grammar-service.js';
+import { GrammarRecallSchema } from '../../shared/types/grammar.js';
 import { WordGenerationRunner } from '../jobs/word-generation-runner.js';
 import { LemmatizationService } from '../lemmatization/index.js';
 import {
@@ -1319,6 +1321,7 @@ export function cleanupIPCHandlers(): void {
   Object.values(IPC_CHANNELS.LIFECYCLE).forEach((channel) => ipcMain.removeAllListeners(channel));
   Object.values(IPC_CHANNELS.FREQUENCY).forEach((channel) => ipcMain.removeAllListeners(channel));
   Object.values(IPC_CHANNELS.SRS).forEach((channel) => ipcMain.removeAllListeners(channel));
+  Object.values(IPC_CHANNELS.GRAMMAR).forEach((channel) => ipcMain.removeAllListeners(channel));
   Object.values(IPC_CHANNELS.JOBS).forEach((channel) => ipcMain.removeAllListeners(channel));
   Object.values(IPC_CHANNELS.LEMMATIZATION).forEach((channel) =>
     ipcMain.removeAllListeners(channel)
@@ -2143,6 +2146,48 @@ function setupExportHandlers(databaseLayer: SQLiteDatabaseLayer): void {
 /**
  * Set up Scoring-related IPC handlers
  */
+export function setupGrammarHandlers(grammarService: GrammarService): void {
+  registerHandlers([
+    {
+      channel: IPC_CHANNELS.GRAMMAR.GET_NEXT_CARD,
+      schema: [],
+      description: 'get next grammar card',
+      handler: () => grammarService.getNextCard(),
+    },
+    {
+      channel: IPC_CHANNELS.GRAMMAR.SUBMIT_REVIEW,
+      schema: [z.number().int().positive(), z.number().int().positive(), GrammarRecallSchema],
+      description: 'submit grammar review',
+      handler: (patternId, exampleId, recall) =>
+        grammarService.submitReview(patternId, exampleId, recall),
+    },
+    {
+      channel: IPC_CHANNELS.GRAMMAR.GET_STATS,
+      schema: [],
+      description: 'get grammar stats',
+      handler: () => grammarService.getStats(),
+    },
+    {
+      channel: IPC_CHANNELS.GRAMMAR.SKIP_PATTERN,
+      schema: [z.number().int().positive()],
+      description: 'skip grammar pattern',
+      handler: (patternId) => grammarService.skipPattern(patternId),
+    },
+    {
+      channel: IPC_CHANNELS.GRAMMAR.UNSKIP_PATTERN,
+      schema: [z.number().int().positive()],
+      description: 'restore skipped grammar pattern',
+      handler: (patternId) => grammarService.unskipPattern(patternId),
+    },
+    {
+      channel: IPC_CHANNELS.GRAMMAR.GET_SKIPPED_PATTERNS,
+      schema: [],
+      description: 'get skipped grammar patterns',
+      handler: () => grammarService.getSkippedPatterns(),
+    },
+  ]);
+}
+
 export function setupScoringHandlers(
   scoringService: import('../scoring/scoring-service.js').ScoringService
 ): void {

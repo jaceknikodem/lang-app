@@ -9,6 +9,7 @@ import { recordingStyles } from './recording.styles.js';
 import { pronunciationStyles } from '../styles/pronunciation.styles.js';
 import './recording-status.js';
 import './japanese-furigana-text.js';
+import './srs-rating-buttons.js';
 
 export interface QuizTranscriptionResult {
   text: string;
@@ -198,51 +199,6 @@ export class QuizQuestionCard extends LitElement {
       .answer-button.primary:hover {
         background: var(--primary-dark);
         border-color: var(--primary-dark);
-      }
-
-      .difficulty-buttons {
-        display: flex;
-        gap: var(--spacing-xs);
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-bottom: var(--spacing-sm);
-      }
-
-      .difficulty-fail {
-        background: #fee2e2;
-        border-color: #fca5a5;
-        color: #dc2626;
-      }
-      .difficulty-fail:hover {
-        background: #fecaca;
-        border-color: #f87171;
-      }
-      .difficulty-hard {
-        background: #fef3c7;
-        border-color: #fcd34d;
-        color: #d97706;
-      }
-      .difficulty-hard:hover {
-        background: #fde68a;
-        border-color: #f59e0b;
-      }
-      .difficulty-good {
-        background: #dcfce7;
-        border-color: #86efac;
-        color: #16a34a;
-      }
-      .difficulty-good:hover {
-        background: #bbf7d0;
-        border-color: #4ade80;
-      }
-      .difficulty-easy {
-        background: #dbeafe;
-        border-color: #93c5fd;
-        color: #2563eb;
-      }
-      .difficulty-easy:hover {
-        background: #bfdbfe;
-        border-color: #60a5fa;
       }
 
       .revealed-answer {
@@ -588,32 +544,7 @@ export class QuizQuestionCard extends LitElement {
   private renderQuizButtons() {
     const difficultyButtons = html`
       <div class="answer-buttons">
-        <div class="difficulty-buttons">
-          <button
-            class="answer-button difficulty-fail"
-            @click=${() => this.emit('srs-answer', { recall: 0 })}
-          >
-            Failed ✗ <span class="keyboard-hint">(1)</span>
-          </button>
-          <button
-            class="answer-button difficulty-hard"
-            @click=${() => this.emit('srs-answer', { recall: 1 })}
-          >
-            Hard 😓 <span class="keyboard-hint">(2)</span>
-          </button>
-          <button
-            class="answer-button difficulty-good"
-            @click=${() => this.emit('srs-answer', { recall: 2 })}
-          >
-            Good ✓ <span class="keyboard-hint">(3)</span>
-          </button>
-          <button
-            class="answer-button difficulty-easy"
-            @click=${() => this.emit('srs-answer', { recall: 3 })}
-          >
-            Easy 😊 <span class="keyboard-hint">(4)</span>
-          </button>
-        </div>
+        <srs-rating-buttons></srs-rating-buttons>
       </div>
     `;
 

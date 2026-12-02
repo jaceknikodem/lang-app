@@ -3,6 +3,7 @@
  */
 
 import { GeneratedWord, GeneratedSentence, TranscriptionAnalysis } from './core.js';
+import type { GrammarExampleDraft } from './grammar.js';
 
 export interface LLMClient {
   generateTopicWords(
@@ -60,6 +61,11 @@ export interface LLMClient {
     language: string,
     proficiencyLevel?: string
   ): Promise<string>;
+  generateGrammarExamples(
+    pattern: string,
+    explanation: string,
+    count: number
+  ): Promise<GrammarExampleDraft[]>;
   convertToPronunciation(sentences: string[], language: string): Promise<string[]>;
   isAvailable(): Promise<boolean>;
   getAvailableModels(): Promise<string[]>;

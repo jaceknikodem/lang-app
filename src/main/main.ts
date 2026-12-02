@@ -15,6 +15,8 @@ import { createDatabase, SQLiteDatabaseLayer } from './database/index.js';
 import { LLMClient, ContentGenerator, LLMFactory, LLMProvider } from './llm/index.js';
 import { AudioService } from './audio/audio-service.js';
 import { SRSService } from './srs/srs-service.js';
+import { GrammarService } from './grammar/grammar-service.js';
+import { loadBundledGrammarPatterns } from './grammar/grammar-patterns.js';
 import { LifecycleManager, UpdateManager } from './lifecycle/index.js';
 import { LLM_CONFIG } from '../shared/constants/index.js';
 import { serviceConfig, testingConfig, env, appConfig } from '../shared/config/index.js';
@@ -22,7 +24,11 @@ import { WordGenerationRunner } from './jobs/word-generation-runner.js';
 import { IPC_CHANNELS } from '../shared/types/ipc.js';
 import { LemmatizationService } from './lemmatization/index.js';
 import { ScoringService, ProficiencyService } from './scoring/index.js';
-import { setupScoringHandlers, setupProficiencyHandlers } from './ipc/ipc-handlers.js';
+import {
+  setupScoringHandlers,
+  setupProficiencyHandlers,
+  setupGrammarHandlers,
+} from './ipc/ipc-handlers.js';
 import { ServiceManager } from './services/index.js';
 import { initializeLogger, getLogger } from './utils/logger.js';
 import { Logger } from '../shared/utils/logger.js';
@@ -34,6 +40,7 @@ let llmClient: LLMClient | undefined;
 let contentGenerator: ContentGenerator | undefined;
 let audioService: AudioService | undefined;
 let srsService: SRSService | undefined;
+let grammarService: GrammarService | undefined;
 let lifecycleManager: LifecycleManager | undefined;
 let updateManager: UpdateManager | undefined;
 let wordGenerationRunner: WordGenerationRunner | undefined;
@@ -223,6 +230,11 @@ async function initializeServices(): Promise<void> {
     srsService = new SRSService(databaseLayer);
     logger.info('SRS service initialized successfully');
 
+    grammarService = new GrammarService(databaseLayer.grammar, (text) =>
+      audioService!.generateAudio(text, 'japanese')
+    );
+    await grammarService.seedPatterns(loadBundledGrammarPatterns());
+
     wordGenerationRunner = new WordGenerationRunner({
       database: databaseLayer,
       contentGenerator,
@@ -400,6 +412,8 @@ app.whenReady().then(async () => {
     // Create the main window after services and handlers are initialized
     // This prevents "No handler registered" errors
     createWindow();
+
+    setupGrammarHandlers(grammarService!);
 
     // Set up scoring handlers (called separately since scoring service is optional during IPC setup)
     if (scoringService) {

@@ -11,6 +11,7 @@ export type AppMode =
   | 'quiz'
   | 'dialog'
   | 'flow'
+  | 'grammar'
   | 'settings';
 
 export interface RouteState {
@@ -78,6 +79,10 @@ export class Router {
 
   goToFlow(): void {
     this.navigateTo('flow');
+  }
+
+  goToGrammar(): void {
+    this.navigateTo('grammar');
   }
 
   goToSettings(): void {

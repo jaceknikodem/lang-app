@@ -13,6 +13,7 @@ import type {
   CreateWordRequest,
   DictionaryEntry,
 } from '../../shared/types/core.js';
+import type { GrammarAPI } from '../../shared/types/grammar.js';
 
 declare global {
   interface Window {
@@ -324,6 +325,7 @@ declare global {
           foundInDict: boolean;
         }) => Promise<number>;
       };
+      grammar: GrammarAPI;
       srs: {
         processReview: (wordId: number, recall: 0 | 1 | 2 | 3) => Promise<void>;
         processQuizResults: (

@@ -30,6 +30,7 @@ import { wrapError } from '../../shared/utils/error.js';
 import { getLogger } from '../utils/logger.js';
 import { Logger } from '../../shared/utils/logger.js';
 import { SrsRepository } from './srs-repository.js';
+import { GrammarRepository } from './grammar-repository.js';
 import { WordRepository } from './word-repository.js';
 import { SentenceRepository } from './sentence-repository.js';
 import { AudioRepository } from './audio-repository.js';
@@ -46,6 +47,7 @@ export class SQLiteDatabaseLayer implements DatabaseLayer {
   private readonly logger: Logger;
 
   private readonly srs: SrsRepository;
+  readonly grammar: GrammarRepository;
   private readonly word: WordRepository;
   private readonly sentence: SentenceRepository;
   private readonly audio: AudioRepository;
@@ -61,6 +63,7 @@ export class SQLiteDatabaseLayer implements DatabaseLayer {
     this.logger = getLogger();
     this.connection = new DatabaseConnection(config);
     this.srs = new SrsRepository(this.connection, this.logger);
+    this.grammar = new GrammarRepository(this.connection, this.logger);
     this.word = new WordRepository(this.connection, this.logger, this.srs);
     this.sentence = new SentenceRepository(this.connection, this.logger, this.word);
     this.audio = new AudioRepository(this.connection, this.logger);

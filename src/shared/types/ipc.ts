@@ -2,6 +2,7 @@
  * IPC bridge interfaces for secure communication between main and renderer processes
  */
 
+import type { GrammarAPI } from './grammar.js';
 import {
   Word,
   Sentence,
@@ -165,6 +166,9 @@ export interface IPCBridge {
     getOverdueWords: (language: string) => Promise<Word[]>;
     initializeExistingWords: (language: string) => Promise<number>;
   };
+
+  // Grammar pattern practice
+  grammar: GrammarAPI;
 
   // LLM operations
   llm: {
@@ -522,6 +526,14 @@ export const IPC_CHANNELS = {
     RESET_WORD_PROGRESS: 'srs:resetWordProgress',
     GET_OVERDUE_WORDS: 'srs:getOverdueWords',
     INITIALIZE_EXISTING_WORDS: 'srs:initializeExistingWords',
+  },
+  GRAMMAR: {
+    GET_NEXT_CARD: 'grammar:getNextCard',
+    SUBMIT_REVIEW: 'grammar:submitReview',
+    GET_STATS: 'grammar:getStats',
+    SKIP_PATTERN: 'grammar:skipPattern',
+    UNSKIP_PATTERN: 'grammar:unskipPattern',
+    GET_SKIPPED_PATTERNS: 'grammar:getSkippedPatterns',
   },
   JOBS: {
     ENQUEUE_WORD_GENERATION: 'jobs:enqueueWordGeneration',

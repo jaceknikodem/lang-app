@@ -4,6 +4,7 @@
 
 import { GeneratedWord, GeneratedSentence } from '../../shared/types/core.js';
 import { LLMConfig, LLMError } from '../../shared/types/llm.js';
+import type { GrammarExampleDraft } from '../../shared/types/grammar.js';
 import { LLM_CONFIG } from '../../shared/constants/index.js';
 import { ensureError } from '../../shared/utils/error.js';
 import { getLogger } from '../utils/logger.js';
@@ -12,6 +13,7 @@ import { cleanLLMResponse } from './utils.js';
 import {
   WordGenerationResponseSchema,
   SentenceGenerationResponseSchema,
+  GrammarExamplesResponseSchema,
   ContextSentenceResponseSchema,
   DialogueVariantResponseSchema,
   FollowUpResponseSchema,
@@ -74,6 +76,20 @@ export const languageGrammarDescriptions: Record<string, Record<string, string>>
 /**
  * Abstract base class for LLM clients that implements common functionality
  */
+/**
+ * Prompt rules for the hiragana "pronunciation" field. Shared so vocabulary sentences
+ * and grammar examples get the same reading conventions (and so romaji looks the same).
+ */
+function japaneseReadingRules(firstNumber: number): string {
+  return [
+    'Convert all kanji to hiragana based on context; leave hiragana as-is; convert katakana to hiragana (e.g. コーヒー → こーひー)',
+    'Preserve punctuation (。、！？) as-is; separate words/morphemes with a single space',
+    'Use the natural spoken reading (e.g. 何 before です is なん not なに)',
+  ]
+    .map((rule, i) => `\n${firstNumber + i}. ${rule}`)
+    .join('');
+}
+
 export abstract class BaseLLMClient {
   protected config: LLMConfig;
   protected databaseLayer?: any;
@@ -352,6 +368,58 @@ export abstract class BaseLLMClient {
         'Failed to generate sentences'
       );
     }
+  }
+
+  /**
+   * Generate Japanese example sentences that demonstrate a grammar pattern.
+   * The explanation comes from the bundled pattern list; the LLM only writes examples.
+   */
+  async generateGrammarExamples(
+    pattern: string,
+    explanation: string,
+    count: number
+  ): Promise<GrammarExampleDraft[]> {
+    const prompt = this.createGrammarExamplesPrompt(pattern, explanation, count);
+
+    try {
+      const response = await this.makeRequest(prompt, this.getSentenceGenerationModel());
+      const examples = GrammarExamplesResponseSchema.parse(response);
+
+      const minExamples = Math.max(1, Math.floor(count * LLM_CONFIG.MIN_SENTENCE_COUNT_THRESHOLD));
+      if (examples.length < minExamples) {
+        throw new Error(
+          `Insufficient grammar examples generated: got ${examples.length}, expected at least ${minExamples}`
+        );
+      }
+      return examples;
+    } catch (error) {
+      throw this.createLLMError(ensureError(error), 'Failed to generate grammar examples');
+    }
+  }
+
+  protected createGrammarExamplesPrompt(
+    pattern: string,
+    explanation: string,
+    count: number
+  ): string {
+    return `CRITICAL: Return exactly ${count} items in a JSON array. Return ONLY the JSON array, no explanations or extra text.
+
+Write ${count} natural Japanese example sentences that each clearly use this grammar pattern: "${pattern}"
+Pattern explanation: ${explanation}
+
+Format:
+[
+  { "ja": "japanese sentence using the pattern", "en": "natural English translation", "pronunciation": "hiragana reading of the sentence" }
+]
+
+Rules:
+1. Every sentence MUST contain the pattern in a correct, conjugated form (for patterns that offer both affirmative and negative or polite and plain forms, include a mix)
+2. Use everyday, natural situations suitable for a beginner to intermediate learner (JLPT N5-N3 vocabulary)
+3. Vary subjects, verbs, settings and sentence length; do not repeat sentences
+4. Write Japanese with normal kanji and kana; do NOT use romaji or furigana in parentheses
+5. Each sentence must be a single self-contained sentence ending with punctuation
+6. The English translation must be natural English, not a word-for-word gloss
+7. Include a "pronunciation" field with the hiragana reading of the sentence${japaneseReadingRules(8)}`;
   }
 
   /**
@@ -698,10 +766,7 @@ ${text}
 
     const pronunciationRules = isJapanese
       ? `
-15. For each sentence and context sentence, include a "pronunciation" / "contextBeforePronunciation" / "contextAfterPronunciation" field with the hiragana reading
-16. Convert all kanji to hiragana based on context; leave hiragana as-is; convert katakana to hiragana (e.g. コーヒー → こーひー)
-17. Preserve punctuation (。、！？) as-is; separate words/morphemes with a single space
-18. Use the natural spoken reading (e.g. 何 before です is なん not なに)`
+15. For each sentence and context sentence, include a "pronunciation" / "contextBeforePronunciation" / "contextAfterPronunciation" field with the hiragana reading${japaneseReadingRules(16)}`
       : '';
 
     return `CRITICAL: You must return exactly ${count} sentences in a JSON array. No more, no less.

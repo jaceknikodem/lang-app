@@ -35,6 +35,10 @@ deep-clean: clean
 seed-words:
     npm run build:main && ./node_modules/.bin/electron -r ./src/main/scripts/electron-mock.cjs dist/main/main/scripts/seed-words.js
 
+# Seed grammar patterns and generate example sentences (default 12 per pattern, re-run to top up)
+seed-grammar count='12':
+    npm run build:main && ./node_modules/.bin/electron -r ./src/main/scripts/electron-mock.cjs dist/main/main/scripts/seed-grammar.js {{count}}
+
 # Add specific words to the learning queue: just add-words "word1,word2,word3" [topic]
 add-words words topic='':
     npm run build:main && ./node_modules/.bin/electron -r ./src/main/scripts/electron-mock.cjs dist/main/main/scripts/add-words.js "{{words}}" "{{topic}}"

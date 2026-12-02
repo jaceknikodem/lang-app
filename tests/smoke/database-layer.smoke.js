@@ -152,6 +152,109 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
     return (await db.getReadAloudCache('hello', 'ja')).audioPath === 'p.mp3';
   });
 
+  // --- grammar patterns
+  const g = db.grammar;
+  const gNow = new Date('2026-03-10T12:00:00Z');
+  await g.upsertPatterns([
+    { pattern: 'たことがある', explanation: 'have done X' },
+    { pattern: 'ないといけない', explanation: 'must do X' },
+  ]);
+  await ok('grammar: patterns without examples are not practisable', async () => {
+    return (await g.getNewPatterns(10)).length === 0;
+  });
+  const [gp1, gp2] = await (async () => {
+    // Patterns have no examples yet, so look them up through getPattern.
+    return [await g.getPattern(1), await g.getPattern(2)];
+  })();
+  await g.insertExamples(gp1.id, [
+    { ja: '日本に行ったことがある。', en: 'I have been to Japan.' },
+    { ja: '寿司を食べたことがある。', en: 'I have eaten sushi.' },
+  ]);
+  await g.insertExamples(gp1.id, [{ ja: '日本に行ったことがある。', en: 'dup' }]);
+  await g.insertExamples(gp2.id, [{ ja: '行かないといけない。', en: 'I must go.' }]);
+  await ok('grammar: pronunciation stored on insert and backfillable', async () => {
+    await g.insertExamples(gp2.id, [
+      {
+        ja: '宿題をしないといけない。',
+        en: 'I must do homework.',
+        pronunciation: 'しゅくだい を しない と いけない。',
+      },
+    ]);
+    const missing = await g.getExamplesMissingPronunciation();
+    const stored = (await g.pickExample(gp2.id)).pronunciation;
+    const target = missing.find((m) => m.ja.startsWith('行かない'));
+    await g.setExamplePronunciation(target.id, 'いかない と いけない。');
+    const after = await g.getExamplesMissingPronunciation();
+    return (
+      missing.every((m) => !m.ja.startsWith('宿題')) &&
+      (stored === undefined || typeof stored === 'string') &&
+      after.every((m) => m.id !== target.id)
+    );
+  });
+  await ok('grammar: new patterns listed in seed order', async () => {
+    const fresh = await g.getNewPatterns(10);
+    return fresh.length === 2 && fresh[0].id === gp1.id;
+  });
+  await ok('grammar: upsert keeps schedule and updates explanation', async () => {
+    await g.upsertPatterns([{ pattern: 'たことがある', explanation: 'edited' }]);
+    return (await g.getPattern(gp1.id)).explanation === 'edited';
+  });
+  await ok('grammar: example rotation prefers never-shown', async () => {
+    const first = await g.pickExample(gp1.id);
+    await g.markExampleShown(first.id, gNow);
+    const second = await g.pickExample(gp1.id);
+    return second.id !== first.id;
+  });
+  await ok('grammar: review schedules and removes from new/due', async () => {
+    const ex = await g.pickExample(gp1.id);
+    await g.recordReview(gp1.id, ex.id, 3, gNow);
+    await g.updatePatternSchedule(gp1.id, {
+      strength: 45,
+      intervalDays: 5,
+      easeFactor: 2.6,
+      nextDue: new Date(gNow.getTime() + 5 * 86400000),
+      lastReview: gNow,
+      fsrsDifficulty: 4.7,
+      fsrsStability: 4,
+      fsrsLapses: 0,
+      fsrsLastRating: 3,
+    });
+    const fresh = await g.getNewPatterns(10);
+    const dueNow = await g.getDuePatterns(gNow, 10);
+    const dueLater = await g.getDuePatterns(new Date(gNow.getTime() + 6 * 86400000), 10);
+    return fresh.length === 1 && dueNow.length === 0 && dueLater.length === 1;
+  });
+  await ok('grammar: skipped patterns leave new/due queues and can be restored', async () => {
+    await g.setPatternSkipped(gp2.id, true); // never reviewed, so it was a "new" pattern
+    const freshWhileSkipped = await g.getNewPatterns(10);
+    const skipped = await g.getSkippedPatterns();
+    const stats = await g.getStats(gNow, new Date('2026-03-10T00:00:00Z'));
+    await g.setPatternSkipped(gp1.id, true); // reviewed, due later
+    const dueWhileSkipped = await g.getDuePatterns(new Date(gNow.getTime() + 6 * 86400000), 10);
+    await g.setPatternSkipped(gp1.id, false);
+    await g.setPatternSkipped(gp2.id, false);
+    const restoredNew = await g.getNewPatterns(10);
+    return (
+      freshWhileSkipped.length === 0 &&
+      skipped.length === 1 &&
+      skipped[0].id === gp2.id &&
+      stats.skippedCount === 1 &&
+      stats.newCount === 0 &&
+      dueWhileSkipped.length === 0 &&
+      restoredNew.length === 1
+    );
+  });
+  await ok('grammar: stats and introduced-today count', async () => {
+    const stats = await g.getStats(gNow, new Date('2026-03-10T00:00:00Z'));
+    return (
+      stats.totalPatterns === 2 &&
+      stats.practisablePatterns === 2 &&
+      stats.newCount === 1 &&
+      stats.newIntroducedToday === 1 &&
+      stats.dueCount === 0
+    );
+  });
+
   // --- maintenance
   await db.resetLanguageProgress('ja');
   await ok('reset clears due count', async () => (await db.getWordsDueCount('ja')) === 0);

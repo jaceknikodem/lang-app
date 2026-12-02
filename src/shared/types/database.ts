@@ -2,6 +2,7 @@
  * Database layer interfaces and types
  */
 
+import { GrammarStore } from './grammar.js';
 import {
   Word,
   Sentence,
@@ -47,6 +48,9 @@ export interface JobWordInfo {
 }
 
 export interface DatabaseLayer {
+  // Grammar pattern practice
+  readonly grammar: GrammarStore;
+
   // Word management
   insertWord(word: CreateWordRequest): Promise<number>;
   updateWordStrength(wordId: number, strength: number): Promise<void>;

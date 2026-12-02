@@ -102,6 +102,27 @@ export const WordGenerationResponseSchema = z.union([
   }),
 ]);
 
+export const GrammarExampleSchema = z.object({
+  ja: z
+    .string()
+    .transform(cleanSpecialTokens)
+    .pipe(z.string().min(1, 'Japanese sentence cannot be empty')),
+  en: z
+    .string()
+    .transform(cleanSpecialTokens)
+    .pipe(z.string().min(1, 'Translation cannot be empty')),
+  pronunciation: z
+    .string()
+    .optional()
+    .transform((p) => (p ? cleanSpecialTokens(p) || undefined : undefined)),
+});
+
+/** Accepts a bare array or `{ examples: [...] }`, which models produce interchangeably. */
+export const GrammarExamplesResponseSchema = z.union([
+  z.array(GrammarExampleSchema),
+  z.object({ examples: z.array(GrammarExampleSchema) }).transform((obj) => obj.examples),
+]);
+
 export const SentenceGenerationResponseSchema = z.union([
   z.array(GeneratedSentenceSchema),
   GeneratedSentenceSchema.transform((sentence) => [sentence]), // Single sentence -> array

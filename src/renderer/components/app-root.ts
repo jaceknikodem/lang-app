@@ -46,6 +46,7 @@ import './learning-mode.js';
 import './quiz-mode.js';
 import './dialog-mode.js';
 import './flow-mode.js';
+import './grammar-mode.js';
 import './settings-panel.js';
 import './language-assessment.js';
 import './toggle-switch.js';
@@ -485,6 +486,9 @@ export class AppRoot extends LitElement {
       case 'dialog':
         router.goToDialog();
         break;
+      case 'grammar':
+        router.goToGrammar();
+        break;
       case 'flow':
         // Flow mode is now just an overlay, no navigation needed
         // Just trigger play in flow-mode component
@@ -763,6 +767,17 @@ export class AppRoot extends LitElement {
                     >
                       Dialog
                     </button>
+                    ${this.languageDataState.currentLanguage?.toLowerCase() === 'japanese'
+                      ? html`
+                          <button
+                            class="nav-button ${router.isCurrentMode('grammar') ? 'active' : ''}"
+                            @click=${() => this.handleNavigation('grammar')}
+                            title="Practice grammar patterns"
+                          >
+                            Grammar
+                          </button>
+                        `
+                      : ''}
                   `
                 : ''}
               ${this.languageDataState.currentLanguage
@@ -962,6 +977,9 @@ export class AppRoot extends LitElement {
 
       case 'dialog':
         return html`<dialog-mode></dialog-mode>`;
+
+      case 'grammar':
+        return html`<grammar-mode></grammar-mode>`;
 
       case 'settings':
         return html`<settings-panel></settings-panel>`;

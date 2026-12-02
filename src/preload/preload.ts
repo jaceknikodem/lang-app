@@ -4,6 +4,7 @@
 
 import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/types/ipc.js';
+import type { GrammarAPI, GrammarRecall } from '../shared/types/grammar.js';
 
 // Preload script loaded - logger will be initialized in main process
 
@@ -405,6 +406,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
     initializeExistingWords: (language: string) =>
       ipcRenderer.invoke(IPC_CHANNELS.SRS.INITIALIZE_EXISTING_WORDS, language),
   },
+
+  // Grammar pattern practice
+  grammar: {
+    getNextCard: () => ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.GET_NEXT_CARD),
+    submitReview: (patternId: number, exampleId: number, recall: GrammarRecall) =>
+      ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.SUBMIT_REVIEW, patternId, exampleId, recall),
+    getStats: () => ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.GET_STATS),
+    skipPattern: (patternId: number) =>
+      ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.SKIP_PATTERN, patternId),
+    unskipPattern: (patternId: number) =>
+      ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.UNSKIP_PATTERN, patternId),
+    getSkippedPatterns: () => ipcRenderer.invoke(IPC_CHANNELS.GRAMMAR.GET_SKIPPED_PATTERNS),
+  } satisfies GrammarAPI,
 
   // Lemmatization operations
   lemmatization: {
@@ -810,6 +824,7 @@ declare global {
           }) => void
         ) => () => void;
       };
+      grammar: GrammarAPI;
       srs: {
         processReview: (wordId: number, recall: 0 | 1 | 2 | 3) => Promise<void>;
         processQuizResults: (
