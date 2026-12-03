@@ -51,17 +51,17 @@ function mapRowToExample(row: Record<string, unknown>): GrammarExample {
 }
 
 export class GrammarRepository extends BaseRepository implements GrammarStore {
-  async upsertPatterns(patterns: GrammarPatternSeed[]): Promise<void> {
+  async upsertPatterns(patterns: GrammarPatternSeed[], language: string): Promise<void> {
     this.query('Failed to upsert grammar patterns', (db) => {
       // Update only the explanation on conflict so JSON edits propagate without
       // resetting a learner's schedule.
       const stmt = db.prepare(`
-        INSERT INTO grammar_patterns (pattern, explanation) VALUES (?, ?)
+        INSERT INTO grammar_patterns (pattern, explanation, language) VALUES (?, ?, ?)
         ON CONFLICT(pattern) DO UPDATE SET explanation = excluded.explanation
       `);
       db.transaction(() => {
         for (const { pattern, explanation } of patterns) {
-          stmt.run(pattern, explanation);
+          stmt.run(pattern, explanation, language);
         }
       })();
     });
@@ -89,7 +89,9 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
     });
   }
 
-  async getPatternExampleCounts(): Promise<
+  async getPatternExampleCounts(
+    language: string
+  ): Promise<
     Array<{ patternId: number; pattern: string; explanation: string; exampleCount: number }>
   > {
     return this.query('Failed to count grammar examples', (db) => {
@@ -97,9 +99,10 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
         .prepare(
           `SELECT p.id, p.pattern, p.explanation, COUNT(e.id) AS n
            FROM grammar_patterns p LEFT JOIN grammar_examples e ON e.pattern_id = p.id
+           WHERE p.language = ?
            GROUP BY p.id ORDER BY p.id`
         )
-        .all() as Array<{ id: number; pattern: string; explanation: string; n: number }>;
+        .all(language) as Array<{ id: number; pattern: string; explanation: string; n: number }>;
       return rows.map((r) => ({
         patternId: r.id,
         pattern: r.pattern,
@@ -109,44 +112,47 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
     });
   }
 
-  async getDuePatterns(now: Date, limit: number): Promise<GrammarPattern[]> {
+  async getDuePatterns(language: string, now: Date, limit: number): Promise<GrammarPattern[]> {
     return this.query('Failed to get due grammar patterns', (db) => {
       const rows = db
         .prepare(
           `SELECT p.* FROM grammar_patterns p
-           WHERE p.skipped = 0 AND p.last_review IS NOT NULL AND p.next_due <= ? AND ${HAS_EXAMPLES}
+           WHERE p.language = ? AND p.skipped = 0 AND p.last_review IS NOT NULL
+             AND p.next_due <= ? AND ${HAS_EXAMPLES}
            ORDER BY p.next_due ASC
            LIMIT ?`
         )
-        .all(now.toISOString(), limit) as Record<string, unknown>[];
+        .all(language, now.toISOString(), limit) as Record<string, unknown>[];
       return rows.map(mapRowToPattern);
     });
   }
 
-  async getNewPatterns(limit: number): Promise<GrammarPattern[]> {
+  async getNewPatterns(language: string, limit: number): Promise<GrammarPattern[]> {
     return this.query('Failed to get new grammar patterns', (db) => {
       const rows = db
         .prepare(
           `SELECT p.* FROM grammar_patterns p
-           WHERE p.skipped = 0 AND p.last_review IS NULL AND ${HAS_EXAMPLES}
+           WHERE p.language = ? AND p.skipped = 0 AND p.last_review IS NULL AND ${HAS_EXAMPLES}
            ORDER BY p.id ASC
            LIMIT ?`
         )
-        .all(limit) as Record<string, unknown>[];
+        .all(language, limit) as Record<string, unknown>[];
       return rows.map(mapRowToPattern);
     });
   }
 
-  async countPatternsIntroducedSince(since: Date): Promise<number> {
+  async countPatternsIntroducedSince(language: string, since: Date): Promise<number> {
     return this.query('Failed to count newly introduced grammar patterns', (db) => {
       const row = db
         .prepare(
           `SELECT COUNT(*) AS n FROM (
-             SELECT pattern_id FROM grammar_reviews
-             GROUP BY pattern_id HAVING MIN(created_at) >= ?
+             SELECT r.pattern_id FROM grammar_reviews r
+             JOIN grammar_patterns p ON p.id = r.pattern_id
+             WHERE p.language = ?
+             GROUP BY r.pattern_id HAVING MIN(r.created_at) >= ?
            )`
         )
-        .get(since.toISOString()) as { n: number };
+        .get(language, since.toISOString()) as { n: number };
       return row.n;
     });
   }
@@ -173,15 +179,18 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
     });
   }
 
-  async getExamplesMissingPronunciation(): Promise<Array<{ id: number; ja: string }>> {
+  async getExamplesMissingPronunciation(
+    language: string
+  ): Promise<Array<{ id: number; ja: string }>> {
     return this.query('Failed to get grammar examples missing pronunciation', (db) => {
       return db
         .prepare(
-          `SELECT id, ja FROM grammar_examples
-           WHERE pronunciation IS NULL OR TRIM(pronunciation) = ''
-           ORDER BY id`
+          `SELECT e.id, e.ja FROM grammar_examples e
+           JOIN grammar_patterns p ON p.id = e.pattern_id
+           WHERE p.language = ? AND (e.pronunciation IS NULL OR TRIM(e.pronunciation) = '')
+           ORDER BY e.id`
         )
-        .all() as Array<{ id: number; ja: string }>;
+        .all(language) as Array<{ id: number; ja: string }>;
     });
   }
 
@@ -203,11 +212,13 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
     });
   }
 
-  async getSkippedPatterns(): Promise<GrammarSkippedPattern[]> {
+  async getSkippedPatterns(language: string): Promise<GrammarSkippedPattern[]> {
     return this.query('Failed to get skipped grammar patterns', (db) => {
       return db
-        .prepare('SELECT id, pattern FROM grammar_patterns WHERE skipped = 1 ORDER BY id')
-        .all() as GrammarSkippedPattern[];
+        .prepare(
+          'SELECT id, pattern FROM grammar_patterns WHERE language = ? AND skipped = 1 ORDER BY id'
+        )
+        .all(language) as GrammarSkippedPattern[];
     });
   }
 
@@ -261,8 +272,8 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
     });
   }
 
-  async getStats(now: Date, introducedSince: Date): Promise<GrammarStats> {
-    const newIntroducedToday = await this.countPatternsIntroducedSince(introducedSince);
+  async getStats(language: string, now: Date, introducedSince: Date): Promise<GrammarStats> {
+    const newIntroducedToday = await this.countPatternsIntroducedSince(language, introducedSince);
     return this.query('Failed to get grammar stats', (db) => {
       // Skipped patterns are excluded from every count except their own.
       const row = db
@@ -275,9 +286,10 @@ export class GrammarRepository extends BaseRepository implements GrammarStore {
              COALESCE(SUM(CASE WHEN p.skipped = 0 AND p.last_review IS NULL AND ${HAS_EXAMPLES}
                                THEN 1 ELSE 0 END), 0) AS fresh,
              COALESCE(SUM(CASE WHEN p.skipped = 1 THEN 1 ELSE 0 END), 0) AS skipped
-           FROM grammar_patterns p`
+           FROM grammar_patterns p
+           WHERE p.language = ?`
         )
-        .get(now.toISOString()) as {
+        .get(now.toISOString(), language) as {
         total: number;
         practisable: number;
         due: number;

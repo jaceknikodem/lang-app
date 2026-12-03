@@ -1,7 +1,355 @@
 [
   {
+    "pattern": "〜は〜です / 〜は〜だ",
+    "explanation": "X is Y. Noun + だ (plain) or です (polite). だ is dropped before most sentence-ending particles and in questions: 学生。/ 学生？ Plain だ is also used for non-polite writing and thought."
+  },
+  {
+    "pattern": "〜じゃない / 〜ではない",
+    "explanation": "X is not Y. Noun or な-adjective + じゃない (casual) / ではない (formal) / じゃありません (polite). Past: 〜じゃなかった / 〜ではなかった."
+  },
+  {
+    "pattern": "〜は (topic) vs 〜が (subject)",
+    "explanation": "は marks the topic you are talking about (known, contrastive information); が marks the grammatical subject and introduces new information or answers \"who/what\". Question words take が, not は."
+  },
+  {
+    "pattern": "〜も",
+    "explanation": "Also / too / either. Replaces は, が, or を with も. In negatives it means \"not ... either\"; after question words + も + negative it means \"none / nothing / nobody\" (何も食べない)."
+  },
+  {
+    "pattern": "〜を (direct object)",
+    "explanation": "Marks the direct object of a verb: パンを食べる. Also marks the place passed through (道を歩く) and the point left from (家を出る)."
+  },
+  {
+    "pattern": "〜に (target / location / time)",
+    "explanation": "Marks a target or recipient (友達に会う), the location of existence (部屋にいる), a specific time (3時に), and the destination of movement (駅に行く). Compare で for where an action takes place."
+  },
+  {
+    "pattern": "〜で (location / means)",
+    "explanation": "Marks where an action takes place (図書館で勉強する) and the means or tool (バスで行く, 箸で食べる). Also cause/reason with some nouns (病気で休む)."
+  },
+  {
+    "pattern": "〜へ",
+    "explanation": "Direction particle, read え. Heads toward a destination (日本へ行く). Close to に for destinations, but emphasizes direction rather than arrival."
+  },
+  {
+    "pattern": "〜と (with / and)",
+    "explanation": "With someone (友達と行く) and an exhaustive \"and\" between nouns (りんごとみかん). Compare や / とか, which give non-exhaustive lists."
+  },
+  {
+    "pattern": "〜から〜まで",
+    "explanation": "From ... to ... for time, place, or range: 9時から5時まで. から alone also means \"from\" a source (友達からもらう), and まで alone means \"until / as far as\"."
+  },
+  {
+    "pattern": "〜の (possessive / modifier)",
+    "explanation": "Noun + の + noun links two nouns: 私の本 (my book), 日本語の先生 (Japanese teacher). Replaces が in relative clauses and can stand for an omitted noun (私のです)."
+  },
+  {
+    "pattern": "〜や / 〜とか / 〜など",
+    "explanation": "Non-exhaustive lists: A や B (A, B, and so on), A とか B とか (casual), 〜など (such as, and the like). Contrast the exhaustive と."
+  },
+  {
+    "pattern": "〜か (question)",
+    "explanation": "Sentence-final か turns a statement into a question. Embedded in a sentence it means \"whether / or\" (行くか行かないか). In casual speech か is often dropped for rising intonation."
+  },
+  {
+    "pattern": "〜ね / 〜よ / 〜よね",
+    "explanation": "ね seeks agreement or confirmation (\"right?\"); よ asserts new information to the listener (\"you know\"); よね is a confident confirmation request. Tone shifts with intonation."
+  },
+  {
+    "pattern": "い-adjective negative and past (〜くない / 〜かった)",
+    "explanation": "Drop い: 〜くない (not), 〜かった (was), 〜くなかった (was not). Exception: いい → よくない / よかった. Polite: 〜くないです / 〜かったです."
+  },
+  {
+    "pattern": "な-adjective (〜な / 〜に / 〜で)",
+    "explanation": "な-adjectives take な before a noun (静かな部屋), に as an adverb (静かに話す), and で to link clauses (静かで便利). Negative and past follow the noun pattern: 〜じゃない, 〜だった."
+  },
+  {
+    "pattern": "〜くて / 〜で (adjective linking)",
+    "explanation": "Link adjectives or give a reason with the て-form of an adjective: い-adjective drops い + くて (安くておいしい); な-adjective and noun + で (静かで広い)."
+  },
+  {
+    "pattern": "〜く / 〜に (adverbs)",
+    "explanation": "い-adjective → drop い + く (早く走る); な-adjective + に (静かに歩く). Also used with なる and する: 大きくなる, 静かにする."
+  },
+  {
+    "pattern": "〜ます / 〜ません / 〜ました (polite verbs)",
+    "explanation": "Polite verb endings: ます (non-past), ません (negative), ました (past), ませんでした (past negative). Formed from the stem (連用形): 食べ + ます."
+  },
+  {
+    "pattern": "〜ない (plain negative verb)",
+    "explanation": "Plain negative: ru-verbs drop る + ない; u-verbs change the final u to a + ない (書く → 書かない; う → わない). Exceptions: ある → ない, する → しない, 来る → 来ない."
+  },
+  {
+    "pattern": "〜た (plain past)",
+    "explanation": "Plain past: ru-verbs drop る + た; u-verbs follow the て-form sound changes (書く → 書いた, 読む → 読んだ). Negative past: 〜なかった."
+  },
+  {
+    "pattern": "〜て form (connecting verbs)",
+    "explanation": "Te-form joins actions in sequence (起きて、食べて、出かけた) or links a reason. Formed from the plain past by swapping た → て / だ → で. Basis for many constructions."
+  },
+  {
+    "pattern": "〜てから",
+    "explanation": "After doing X, then Y. Te-form + から; X must finish before Y begins."
+  },
+  {
+    "pattern": "〜ながら",
+    "explanation": "While doing X, do Y. Verb stem + ながら; both actions are done by the same person and the main action is the second one."
+  },
+  {
+    "pattern": "〜ている",
+    "explanation": "Ongoing action (食べている) or resulting state (結婚している). With verbs of instant change like 知る, 住む, 持つ, it expresses a continuing state. Casual: 〜てる."
+  },
+  {
+    "pattern": "〜ている最中",
+    "explanation": "In the middle of doing X. Te-form + いる + 最中; stronger than just 〜ている about the ongoing moment."
+  },
+  {
+    "pattern": "〜がある / 〜がいる (existence)",
+    "explanation": "ある for inanimate things, いる for living things: 机の上に本がある, 部屋に猫がいる. Also ある = \"to have\" for possession of things (お金がある)."
+  },
+  {
+    "pattern": "〜に行く / 〜に来る (purpose)",
+    "explanation": "Go / come in order to do X. Verb stem or action noun + に + 行く/来る: 食べに行く, 買い物に行く."
+  },
+  {
+    "pattern": "〜てある",
+    "explanation": "State resulting from someone's deliberate action: 窓が開けてある (the window has been opened [on purpose]). Transitive verb in て-form + ある, with the object marked by が."
+  },
+  {
+    "pattern": "Transitive and intransitive pairs",
+    "explanation": "Many verbs come in pairs: 開ける (open, transitive) / 開く (open, intransitive). Transitive takes を (ドアを開ける); intransitive takes が and describes what happens by itself (ドアが開く)."
+  },
+  {
+    "pattern": "Relative clauses (plain form + noun)",
+    "explanation": "A plain-form clause modifies a noun directly: 昨日買った本 (the book I bought yesterday). The subject inside the clause can take の instead of が: 私が/の買った本. Tense is plain, never ます."
+  },
+  {
+    "pattern": "〜の / 〜こと (nominalizer)",
+    "explanation": "Turn a clause into a noun phrase: 食べるのが好き, 泳ぐことができる. の is conversational and used for perception (〜のを見た); こと is more abstract and formal (趣味は読むことだ)."
+  },
+  {
+    "pattern": "〜んです / 〜のだ (explanatory)",
+    "explanation": "Gives explanation or asks for one: どうしたんですか, 頭が痛いんです. Plain form + のだ; casual のだ → んだ. Na-adj and noun use な: 学生なんです. Implies shared context or emotional emphasis."
+  },
+  {
+    "pattern": "〜ちゃう / 〜ちゃった",
+    "explanation": "Casual contraction of 〜てしまう: 食べちゃった (ended up eating it / ate it all). Voiced verbs use 〜じゃう. Expresses completion or regret."
+  },
+  {
+    "pattern": "〜てしまう",
+    "explanation": "Do X completely, or do X regretfully. Te-form + しまう; casual contraction ちゃう / じゃう."
+  },
+  {
+    "pattern": "〜ておく",
+    "explanation": "Do X in advance / leave it done. Te-form + おく; casual contraction とく."
+  },
+  {
+    "pattern": "〜てる / 〜とく / 〜てく (casual contractions)",
+    "explanation": "Casual contractions: 〜ている → 〜てる, 〜ておく → 〜とく, 〜ていく → 〜てく. Used in speech and informal writing."
+  },
+  {
+    "pattern": "〜じゃん",
+    "explanation": "Casual \"isn't it? / see?\" Contraction of 〜じゃない used for seeking agreement or pointing something out: いいじゃん. Common in Tokyo speech."
+  },
+  {
+    "pattern": "〜っけ",
+    "explanation": "Casual \"was it ...? / what was ...?\" Used to recall something half-remembered: 明日は何時だったっけ。"
+  },
+  {
+    "pattern": "〜かな / 〜かしら",
+    "explanation": "I wonder if ... Casual か + な (neutral/any gender); かしら is traditionally feminine. 明日は晴れるかな。"
+  },
+  {
+    "pattern": "〜な (negative command)",
+    "explanation": "Plain dictionary form + な = \"don't do X\" (blunt): 行くな。 Distinct from the sentence-final softener な."
+  },
+  {
+    "pattern": "〜ぞ / 〜ぜ / 〜わ",
+    "explanation": "Casual sentence-ending particles: ぞ (strong assertion or warning, masculine), ぜ (informal invitation or emphasis, masculine), わ (soft feminine emphasis)."
+  },
+  {
+    "pattern": "〜つ (native counting)",
+    "explanation": "Native Japanese numbers up to ten: ひとつ、ふたつ、みっつ... Used for generic things. Ten and above use the Chinese-derived numbers (十個)."
+  },
+  {
+    "pattern": "Counters (〜個 / 〜人 / 〜本 / 〜枚)",
+    "explanation": "Number + counter: 3人 (people), 2本 (long thin things), 4枚 (flat things), 5個 (small objects), 〜冊 (books). Several counters have irregular readings (一人, 二人; 一本, 三本)."
+  },
+  {
+    "pattern": "〜目 (ordinal)",
+    "explanation": "Number + counter + 目 makes ordinals: 3番目, 二回目, 2人目."
+  },
+  {
+    "pattern": "〜ずつ",
+    "explanation": "Each / at a time: 一人ずつ (one person at a time), 少しずつ (little by little). Follows the quantity."
+  },
+  {
+    "pattern": "〜ぐらい / 〜くらい",
+    "explanation": "About / approximately: 10分ぐらい. Also \"as ... as\" or a minimizing example (そのくらい分かる)."
+  },
+  {
+    "pattern": "〜ごろ",
+    "explanation": "Around a point in time: 3時ごろ. Not used with durations (use くらい / ぐらい)."
+  },
+  {
+    "pattern": "〜てください",
+    "explanation": "Please do X. Te-form + ください; casual 〜て. Polite request or soft instruction."
+  },
+  {
+    "pattern": "〜ないでください",
+    "explanation": "Please don't do X. Negative + で + ください. Alternative: 〜ないでね in casual speech."
+  },
+  {
+    "pattern": "〜てくれませんか / 〜てもらえませんか",
+    "explanation": "Could you do X for me? Te-form + くれませんか / もらえませんか. More indirect (hence more polite) than ください. 〜ていただけませんか is more formal still."
+  },
+  {
+    "pattern": "〜なさい",
+    "explanation": "Do X (gentle command, parent to child or in instructions). Verb stem + なさい."
+  },
+  {
+    "pattern": "Command form (〜ろ / 〜え)",
+    "explanation": "Blunt imperative: ru-verbs + ろ (食べろ); u-verbs shift to e-row (行け, 読め); する → しろ, 来る → 来い. Used by superiors, in sports, in fiction; rude in conversation."
+  },
+  {
+    "pattern": "〜てあげる / 〜てくれる / 〜てもらう",
+    "explanation": "Doing something as a favour: あげる (I give), くれる (someone gives me), もらう (I receive). Te-form + the giving verb; the verb chosen shows who benefits."
+  },
+  {
+    "pattern": "〜てやる / 〜ていただく / 〜てくださる",
+    "explanation": "Extended giving and receiving: てやる (do for an inferior), てくださる (honorific: someone does for me), ていただく (humble: I receive their favor). Match the politeness of the giver."
+  },
+  {
+    "pattern": "〜(よ)うとする",
+    "explanation": "Try to / be about to do X. Volitional + とする: 出かけようとした (I was about to leave). Describes an attempted or imminent action."
+  },
+  {
+    "pattern": "〜てみる",
+    "explanation": "Try doing X (to see what happens). Te-form + みる."
+  },
+  {
     "pattern": "〜たことがある / 〜たことがありません",
     "explanation": "Have (never) done X, speaking of life experience. Past plain form + ことがある; the polite negative is 〜たことがありません. Compare plain past 〜た, which is about a specific occasion."
+  },
+  {
+    "pattern": "〜というのは",
+    "explanation": "The thing called X / what X means. Used for definitions and explanations; casual 〜ってのは. 「ゆとり」というのは何ですか。"
+  },
+  {
+    "pattern": "〜って (quotation / topic)",
+    "explanation": "Casual quotation marker (= と) and casual topic marker (= というのは): 田中さんって誰? 行くって言った。"
+  },
+  {
+    "pattern": "〜といえば",
+    "explanation": "Speaking of X / now that you mention X. Brings up something associated with the topic."
+  },
+  {
+    "pattern": "〜のような / 〜みたいな",
+    "explanation": "Like X / X-like, as a noun modifier: 夢のような話, 子供みたいな人. Noun + のような (formal) / みたいな (casual)."
+  },
+  {
+    "pattern": "〜という",
+    "explanation": "Called X / the one named X / that X. Quotes or names a thing: 〜という+noun explains what the noun is."
+  },
+  {
+    "pattern": "〜について",
+    "explanation": "About X / regarding X. Noun + について; the topic of talking, thinking or writing."
+  },
+  {
+    "pattern": "〜として",
+    "explanation": "As X (in the role or capacity of X). Noun + として."
+  },
+  {
+    "pattern": "〜によって",
+    "explanation": "Depending on X / by means of X / caused by X. Noun + によって; the exact meaning follows from context."
+  },
+  {
+    "pattern": "〜ことができる",
+    "explanation": "Can / be able to do X. Dictionary form + ことができる. More formal than the potential form and used when stating ability or possibility explicitly."
+  },
+  {
+    "pattern": "〜られる (potential)",
+    "explanation": "Can do X. Ichidan: stem + られる; godan: change the last kana to the え-row + る; する becomes できる."
+  },
+  {
+    "pattern": "〜られる (passive)",
+    "explanation": "X is done to someone, often with a feeling of inconvenience. Same shape as the potential form for ichidan verbs; the doer is marked with に."
+  },
+  {
+    "pattern": "〜させる",
+    "explanation": "Make or let someone do X (causative). Ichidan: stem + させる; godan: あ-row + せる. The person made to act takes を or に."
+  },
+  {
+    "pattern": "〜方",
+    "explanation": "The way of doing X. Verb stem + 方 (e.g. 食べ方, 読み方)."
+  },
+  {
+    "pattern": "〜ところを",
+    "explanation": "Catching someone in the middle of X, or \"just when ...\": 食べているところを見られた (I was seen while eating). The clause is the situation being acted upon."
+  },
+  {
+    "pattern": "〜たい",
+    "explanation": "Want to do X. Verb stem + たい; conjugates like an い-adjective (たくない, たかった). Object marked by を or が. Only for the speaker or in questions to the listener."
+  },
+  {
+    "pattern": "〜たがる",
+    "explanation": "Third person wants to do X (shows outward desire). Stem + たがる / たがっている. Used instead of たい for other people."
+  },
+  {
+    "pattern": "〜てほしい",
+    "explanation": "Want someone to do X. Te-form + ほしい: 手伝ってほしい。 Negative: 〜ないでほしい."
+  },
+  {
+    "pattern": "〜がほしい",
+    "explanation": "Want X (noun). Noun + がほしい. Third person: ほしがる."
+  },
+  {
+    "pattern": "〜ましょう / 〜(よ)う (suggestion)",
+    "explanation": "Let's do X. Polite ましょう; plain volitional よう (ru-verbs) / おう (u-verbs). Question form 〜ましょうか / 〜(よ)うか = \"shall we / shall I?\"."
+  },
+  {
+    "pattern": "〜ませんか",
+    "explanation": "Won't you do X? Polite invitation: 一緒に行きませんか。 Casual: 〜ない？"
+  },
+  {
+    "pattern": "〜(よ)うと思う",
+    "explanation": "I think I'll do X. Volitional form + と思う. A softer, more spontaneous decision than つもり."
+  },
+  {
+    "pattern": "〜つもりだ",
+    "explanation": "Intend to do X. Dictionary or ない form + つもり. A firmer plan than 〜よう."
+  },
+  {
+    "pattern": "〜ことにする",
+    "explanation": "Decide to do X (my own decision). Dictionary or ない form + ことにする. Compare 〜ことになる, where the decision comes from outside."
+  },
+  {
+    "pattern": "〜ことになる",
+    "explanation": "It has been decided / it turns out that X, without emphasising who decided. Often used for rules and schedules."
+  },
+  {
+    "pattern": "〜ようにする",
+    "explanation": "Make an effort to do X / try to make sure X happens. Dictionary or ない form + ようにする."
+  },
+  {
+    "pattern": "〜ようになる",
+    "explanation": "Come to be able to do X / reach the state where X happens. Describes change over time."
+  },
+  {
+    "pattern": "〜たらいい / 〜といい (suggestion)",
+    "explanation": "It would be good if ... / why don't you ... Past plain + らいい: 医者に行ったらいい。"
+  },
+  {
+    "pattern": "〜といい",
+    "explanation": "It would be nice if X / I hope X. Plain form + といい; also gives mild advice."
+  },
+  {
+    "pattern": "〜たほうがいい",
+    "explanation": "You should do X (advice). Past plain form + ほうがいい. For negative advice use plain non-past 〜ないほうがいい."
+  },
+  {
+    "pattern": "〜ばよかった / 〜たらよかった",
+    "explanation": "I should have / I wish I had X. Ba-form + よかった: 勉強すればよかった。 Expresses regret."
   },
   {
     "pattern": "〜ないといけない",
@@ -20,48 +368,104 @@
     "explanation": "Must not do X (prohibition). Te-form + はいけない; casual 〜ちゃだめ."
   },
   {
-    "pattern": "〜たほうがいい",
-    "explanation": "You should do X (advice). Past plain form + ほうがいい. For negative advice use plain non-past 〜ないほうがいい."
+    "pattern": "〜なければならない",
+    "explanation": "Must do X. Negative stem + なければ + ならない. More formal / written than ないといけない; casual 〜なきゃ."
   },
   {
-    "pattern": "〜ようにする",
-    "explanation": "Make an effort to do X / try to make sure X happens. Dictionary or ない form + ようにする."
+    "pattern": "〜なくてはいけない",
+    "explanation": "Must do X. Negative stem + なくては + いけない / だめ / ならない. Casual 〜なくちゃ."
   },
   {
-    "pattern": "〜ようになる",
-    "explanation": "Come to be able to do X / reach the state where X happens. Describes change over time."
+    "pattern": "〜てはならない",
+    "explanation": "Must not do X (formal prohibition): ここで泳いではならない。 Common in rules and signs."
   },
   {
-    "pattern": "〜ことにする",
-    "explanation": "Decide to do X (my own decision). Dictionary or ない form + ことにする. Compare 〜ことになる, where the decision comes from outside."
+    "pattern": "〜ざるをえない",
+    "explanation": "Cannot help but do X / have no choice but to X. Negative stem + ざるを得ない (する → せざるを得ない). Formal."
   },
   {
-    "pattern": "〜ことになる",
-    "explanation": "It has been decided / it turns out that X, without emphasising who decided. Often used for rules and schedules."
+    "pattern": "〜べきだ",
+    "explanation": "Ought to do X (a strong, moral 'should'). Dictionary form + べき; する can become すべき."
   },
   {
-    "pattern": "〜つもりだ",
-    "explanation": "Intend to do X. Dictionary or ない form + つもり. A firmer plan than 〜よう."
+    "pattern": "〜まま",
+    "explanation": "Leaving something as it is: 窓を開けたまま寝た (slept with the window open). Plain verb / noun の + まま."
   },
   {
-    "pattern": "〜(よ)うと思う",
-    "explanation": "I think I'll do X. Volitional form + と思う. A softer, more spontaneous decision than つもり."
+    "pattern": "〜っぱなし",
+    "explanation": "Leaving something in a state it should not stay in: 電気をつけっぱなしにする. Verb stem + っぱなし."
   },
   {
-    "pattern": "〜たばかり",
-    "explanation": "Just did X. Past plain form + ばかり. Describes a recent event from the speaker's viewpoint."
+    "pattern": "〜にもかかわらず",
+    "explanation": "Despite / in spite of X. Formal, stronger than のに: 雨にもかかわらず試合は行われた。"
   },
   {
-    "pattern": "〜ている最中",
-    "explanation": "In the middle of doing X. Te-form + いる + 最中; stronger than just 〜ている about the ongoing moment."
+    "pattern": "〜とき",
+    "explanation": "When X. Plain form + とき (noun の + とき, na-adj + な + とき). Tense of the clause is relative to the main verb: 日本に行くとき (before going) vs 行ったとき (after arrival)."
   },
   {
-    "pattern": "〜ながら",
-    "explanation": "While doing X, do Y. Verb stem + ながら; both actions are done by the same person and the main action is the second one."
+    "pattern": "〜うちに",
+    "explanation": "While X is still the case / before it changes: 若いうちに旅行したい。 Also used with ない form: 忘れないうちに."
   },
   {
-    "pattern": "〜てから",
-    "explanation": "After doing X, then Y. Te-form + から; X must finish before Y begins."
+    "pattern": "〜あいだ / 〜あいだに",
+    "explanation": "あいだ = during the whole time that; あいだに = at some point while: 寝ている間に雨が降った。"
+  },
+  {
+    "pattern": "〜までに",
+    "explanation": "By (a deadline). Time + までに: 5時までに来てください。 Contrast まで = \"until\", for continuing actions."
+  },
+  {
+    "pattern": "〜たとたん(に)",
+    "explanation": "The moment X happened, Y happened (unexpectedly): 家を出たとたん、雨が降り出した。 Past plain form + とたん; for facts, not intentional actions."
+  },
+  {
+    "pattern": "〜しだい / 〜次第",
+    "explanation": "As soon as X (a future action): 着き次第、連絡します。 Stem + 次第; the main clause is the speaker's action."
+  },
+  {
+    "pattern": "〜たびに",
+    "explanation": "Every time X: 会うたびに. Dictionary form / noun の + たびに."
+  },
+  {
+    "pattern": "〜ついでに",
+    "explanation": "While at it / taking the opportunity: 買い物のついでに寄った。 Plain verb or noun の + ついでに."
+  },
+  {
+    "pattern": "〜ために",
+    "explanation": "In order to do X, or for the sake of X. Dictionary form or noun + の + ために; both clauses share the same subject."
+  },
+  {
+    "pattern": "〜ために (because of)",
+    "explanation": "Because of X (reason, often negative or formal). Plain form + ために; usually used in written Japanese."
+  },
+  {
+    "pattern": "〜ように",
+    "explanation": "So that X happens, or in the hope that X. Dictionary or ない form + ように; unlike ために, the second clause's subject can differ."
+  },
+  {
+    "pattern": "〜たところだ / 〜ているところだ / 〜るところだ",
+    "explanation": "Past / progressive / about-to stages of an action: 着いたところだ (just arrived), 食べているところだ (in the middle), 出かけるところだ (about to leave)."
+  },
+  {
+    "pattern": "〜はじめる / 〜だす / 〜つづける / 〜おわる",
+    "explanation": "Stage-of-action verbs on the stem: 食べはじめる (start), 降りだす (suddenly begin), 話しつづける (continue), 読みおわる (finish)."
+  },
+  {
+    "pattern": "〜やすい / 〜にくい",
+    "explanation": "Easy to do X / hard to do X. Verb stem + やすい or にくい."
+  },
+  {
+    "pattern": "〜すぎる",
+    "explanation": "Do X too much. Verb stem or adjective stem + すぎる."
+  },
+  {
+    "pattern": "〜以来",
+    "explanation": "Ever since X. Te-form + 以来 or noun + 以来: 日本に来て以来。 Describes a continuing state from a past point."
+  },
+  {
+    "pattern": "〜途中で",
+    "explanation": "On the way / in the middle of X: 帰る途中で友達に会った。 Dictionary form or noun の + 途中で."
   },
   {
     "pattern": "〜前に",
@@ -70,6 +474,14 @@
   {
     "pattern": "〜たあとで",
     "explanation": "After doing X. Past plain form + あとで."
+  },
+  {
+    "pattern": "〜たばかり",
+    "explanation": "Just did X. Past plain form + ばかり. Describes a recent event from the speaker's viewpoint."
+  },
+  {
+    "pattern": "〜と思う / 〜と思います",
+    "explanation": "I think that ... Plain form + と思う. Negative is 〜ないと思う (I think not). Use と思っている for settled opinions or thoughts about others."
   },
   {
     "pattern": "〜たら",
@@ -88,6 +500,42 @@
     "explanation": "If it's the case that X (a topic you've just heard or know of). Plain form + なら; advice or suggestions follow."
   },
   {
+    "pattern": "〜わけだ",
+    "explanation": "That's why / no wonder / that means: 安いわけだ (no wonder it's cheap). Concludes something from a known fact."
+  },
+  {
+    "pattern": "〜わけではない",
+    "explanation": "It's not that X (partial negation). Plain form + わけではない; corrects a possible wrong assumption."
+  },
+  {
+    "pattern": "〜わけにはいかない",
+    "explanation": "Cannot possibly do X (because of social obligation or circumstance). Dictionary or ない form + わけにはいかない."
+  },
+  {
+    "pattern": "〜としたら / 〜とすれば",
+    "explanation": "If we suppose that X (hypothetical): 宝くじに当たったとしたら、何をする? Used for imagined situations."
+  },
+  {
+    "pattern": "〜ならば",
+    "explanation": "Formal / written version of なら \"if it is the case that\": 必要ならば連絡してください。"
+  },
+  {
+    "pattern": "〜からには / 〜以上(は)",
+    "explanation": "Since / now that X, (naturally Y). やるからには、最後までやる。 Express commitment or obligation following from a fact."
+  },
+  {
+    "pattern": "〜としても / 〜にしても",
+    "explanation": "Even if / even granting X. Plain form + としても: 失敗したとしても、やってみる。"
+  },
+  {
+    "pattern": "〜ても",
+    "explanation": "Even if X. Te-form + も (ても / でも); the result stays the same regardless."
+  },
+  {
+    "pattern": "〜ということは",
+    "explanation": "That means / which implies: 田中さんが来ないということは、中止だ。"
+  },
+  {
     "pattern": "〜ので",
     "explanation": "Because X (objective reason, softer than から). Plain form + ので; な-adjectives and nouns use なので."
   },
@@ -102,6 +550,66 @@
   {
     "pattern": "〜けど / 〜が",
     "explanation": "But / although. Casual けど, polite が; softens the sentence or sets the scene for what follows."
+  },
+  {
+    "pattern": "〜かどうか",
+    "explanation": "Whether or not X. Plain form + かどうか; embeds a yes/no question inside a sentence."
+  },
+  {
+    "pattern": "〜なくて (negative te-form)",
+    "explanation": "Not X and ...; reason for emotion: 分からなくて困った (I was troubled because I didn't understand). Negative stem + なくて."
+  },
+  {
+    "pattern": "〜ずに",
+    "explanation": "Without doing X. Negative stem + ずに; する becomes せずに. Same meaning as 〜ないで but more formal."
+  },
+  {
+    "pattern": "〜ないで",
+    "explanation": "Without doing X / please don't do X. Negative plain form + で; softer than 〜てはいけない."
+  },
+  {
+    "pattern": "〜ないうちに",
+    "explanation": "Before X happens: 忘れないうちにメモする。 Negative + うちに."
+  },
+  {
+    "pattern": "〜なしで / 〜ぬきで",
+    "explanation": "Without X: 砂糖なしで. Noun + なしで / ぬきで."
+  },
+  {
+    "pattern": "〜ないことには",
+    "explanation": "Unless X is done (negative consequence follows): 食べてみないことには分からない。"
+  },
+  {
+    "pattern": "〜なくなる",
+    "explanation": "Come to not be X / no longer: 食べられなくなる (become unable to eat). Negative stem + なくなる."
+  },
+  {
+    "pattern": "〜ないでおく",
+    "explanation": "Leave something undone: 言わないでおく。 Negative + でおく."
+  },
+  {
+    "pattern": "〜まい",
+    "explanation": "Will not / probably not (literary): 二度と行くまい。 Verb dictionary form + まい (ru-verbs drop る). Negative volition or negative conjecture."
+  },
+  {
+    "pattern": "〜づらい / 〜がたい",
+    "explanation": "Hard to do X: 読みづらい (physically/psychologically awkward), 信じがたい (very hard, literary). Stem + づらい / がたい."
+  },
+  {
+    "pattern": "〜がち",
+    "explanation": "Tends to X (usually negative): 忘れがちだ, 病気がちだ. Stem or noun + がち."
+  },
+  {
+    "pattern": "〜っぽい",
+    "explanation": "-ish / tends to be: 子供っぽい (childish), 忘れっぽい (forgetful), 白っぽい (whitish). Noun or stem + っぽい."
+  },
+  {
+    "pattern": "〜気味",
+    "explanation": "A touch of X; slightly: 風邪気味 (feel a cold coming), 疲れ気味. Noun or stem + 気味."
+  },
+  {
+    "pattern": "〜によると / 〜によれば",
+    "explanation": "According to X (source of hearsay): 天気予報によると、明日は雨だ。 Often paired with 〜そうだ / 〜らしい."
   },
   {
     "pattern": "〜そうだ (appearance)",
@@ -120,64 +628,60 @@
     "explanation": "It seems that X (based on the speaker's own senses or judgement). Plain form + ようだ; casual みたい."
   },
   {
-    "pattern": "〜はずだ",
-    "explanation": "X should be the case (confident expectation based on reasons). Plain form + はず."
+    "pattern": "〜に応じて",
+    "explanation": "In accordance with X; depending on: 収入に応じて税金が変わる。"
   },
   {
-    "pattern": "〜かもしれない",
-    "explanation": "X might be the case. Plain form + かもしれない; roughly a 30–50% guess."
+    "pattern": "〜に比べて / 〜に比べると",
+    "explanation": "Compared to X: 去年に比べて、今年は暑い。"
   },
   {
-    "pattern": "〜でしょう",
-    "explanation": "Probably X / right? Plain form + でしょう; rising intonation seeks agreement."
+    "pattern": "〜より〜のほうが",
+    "explanation": "X is more … than Y. Pattern: Y より X のほうが adjective; used for comparisons."
   },
   {
-    "pattern": "〜られる (potential)",
-    "explanation": "Can do X. Ichidan: stem + られる; godan: change the last kana to the え-row + る; する becomes できる."
+    "pattern": "〜ほど〜ない",
+    "explanation": "Not as ... as X: 今日は昨日ほど寒くない。 Negative comparison."
   },
   {
-    "pattern": "〜られる (passive)",
-    "explanation": "X is done to someone, often with a feeling of inconvenience. Same shape as the potential form for ichidan verbs; the doer is marked with に."
+    "pattern": "〜の中で〜が一番",
+    "explanation": "X is the most ... among Y: 果物の中でりんごが一番好きだ。"
   },
   {
-    "pattern": "〜させる",
-    "explanation": "Make or let someone do X (causative). Ichidan: stem + させる; godan: あ-row + せる. The person made to act takes を or に."
+    "pattern": "〜に対して",
+    "explanation": "Toward / in contrast to / regarding X: 先生に対して失礼だ; 兄に対して弟は静かだ。"
   },
   {
-    "pattern": "〜てあげる / 〜てくれる / 〜てもらう",
-    "explanation": "Doing something as a favour: あげる (I give), くれる (someone gives me), もらう (I receive). Te-form + the giving verb; the verb chosen shows who benefits."
+    "pattern": "〜とのこと",
+    "explanation": "I hear that ... (formal hearsay): 明日来るとのことです。"
   },
   {
-    "pattern": "〜てしまう",
-    "explanation": "Do X completely, or do X regretfully. Te-form + しまう; casual contraction ちゃう / じゃう."
+    "pattern": "〜ような気がする",
+    "explanation": "I have the feeling that ...: 誰かに見られているような気がする。"
   },
   {
-    "pattern": "〜ておく",
-    "explanation": "Do X in advance / leave it done. Te-form + おく; casual contraction とく."
+    "pattern": "〜げ",
+    "explanation": "Looking X: 悲しげな顔 (a sad-looking face). い-adjective stem or な-adjective + げ."
   },
   {
-    "pattern": "〜てみる",
-    "explanation": "Try doing X (to see what happens). Te-form + みる."
+    "pattern": "〜ふうに",
+    "explanation": "In an X-like manner / in the style of X: こういうふうに. Noun + 風に."
   },
   {
-    "pattern": "〜すぎる",
-    "explanation": "Do X too much. Verb stem or adjective stem + すぎる."
+    "pattern": "〜さえ",
+    "explanation": "Even X (an extreme example): 子供でさえ知っている。 With ば: 〜さえ〜ば = \"if only X\"."
   },
   {
-    "pattern": "〜やすい / 〜にくい",
-    "explanation": "Easy to do X / hard to do X. Verb stem + やすい or にくい."
+    "pattern": "〜こそ",
+    "explanation": "Precisely X / X above all (emphasis): 今度こそ頑張る。"
   },
   {
-    "pattern": "〜方",
-    "explanation": "The way of doing X. Verb stem + 方 (e.g. 食べ方, 読み方)."
+    "pattern": "〜すら",
+    "explanation": "Even X (literary version of さえ)."
   },
   {
-    "pattern": "〜ために",
-    "explanation": "In order to do X, or for the sake of X. Dictionary form or noun + の + ために; both clauses share the same subject."
-  },
-  {
-    "pattern": "〜ように",
-    "explanation": "So that X happens, or in the hope that X. Dictionary or ない form + ように; unlike ために, the second clause's subject can differ."
+    "pattern": "〜だけでなく〜も",
+    "explanation": "Not only X but also Y: 英語だけでなく中国語も話せる。"
   },
   {
     "pattern": "〜だけ",
@@ -196,59 +700,303 @@
     "explanation": "To the extent of X. Plain form + ほど; used to compare degrees, as in 〜ほど〜ない."
   },
   {
-    "pattern": "〜より〜のほうが",
-    "explanation": "X is more … than Y. Pattern: Y より X のほうが adjective; used for comparisons."
+    "pattern": "〜どころか",
+    "explanation": "Far from X (actually the opposite): 上手どころか、全然できない。"
   },
   {
-    "pattern": "〜という",
-    "explanation": "Called X / the one named X / that X. Quotes or names a thing: 〜という+noun explains what the noun is."
+    "pattern": "〜ばかりか / 〜のみならず",
+    "explanation": "Not only X but also Y (more formal). Adds an extreme addition."
   },
   {
-    "pattern": "〜といい",
-    "explanation": "It would be nice if X / I hope X. Plain form + といい; also gives mild advice."
+    "pattern": "〜に違いない",
+    "explanation": "Must be / certainly X: 彼は怒っているに違いない。 Strong speaker conviction."
   },
   {
-    "pattern": "〜べきだ",
-    "explanation": "Ought to do X (a strong, moral 'should'). Dictionary form + べき; する can become すべき."
+    "pattern": "〜に決まっている",
+    "explanation": "Surely / of course X: 負けるに決まっている。 Taken as obvious fact."
   },
   {
-    "pattern": "〜わけではない",
-    "explanation": "It's not that X (partial negation). Plain form + わけではない; corrects a possible wrong assumption."
+    "pattern": "〜はずがない / 〜わけがない",
+    "explanation": "There's no way X: 彼が知らないはずがない。 Strong negation of possibility."
   },
   {
-    "pattern": "〜わけにはいかない",
-    "explanation": "Cannot possibly do X (because of social obligation or circumstance). Dictionary or ない form + わけにはいかない."
+    "pattern": "〜だろう",
+    "explanation": "Probably X (plain version of でしょう): 明日は雨だろう。 Used in writing and men's speech."
   },
   {
-    "pattern": "〜かどうか",
-    "explanation": "Whether or not X. Plain form + かどうか; embeds a yes/no question inside a sentence."
+    "pattern": "〜でしょう",
+    "explanation": "Probably X / right? Plain form + でしょう; rising intonation seeks agreement."
   },
   {
-    "pattern": "〜について",
-    "explanation": "About X / regarding X. Noun + について; the topic of talking, thinking or writing."
+    "pattern": "〜かもしれない",
+    "explanation": "X might be the case. Plain form + かもしれない; roughly a 30–50% guess."
   },
   {
-    "pattern": "〜によって",
-    "explanation": "Depending on X / by means of X / caused by X. Noun + によって; the exact meaning follows from context."
+    "pattern": "〜はずだ",
+    "explanation": "X should be the case (confident expectation based on reasons). Plain form + はず."
   },
   {
-    "pattern": "〜として",
-    "explanation": "As X (in the role or capacity of X). Noun + として."
+    "pattern": "〜こと (generic noun: should / rule)",
+    "explanation": "〜ことだ = you should (advice): 早く寝ることだ。 〜ことはない = there's no need to: 心配することはない。"
   },
   {
-    "pattern": "〜ために (because of)",
-    "explanation": "Because of X (reason, often negative or formal). Plain form + ために; usually used in written Japanese."
+    "pattern": "〜もの / 〜ものだ",
+    "explanation": "Generic thing; 〜ものだ states general truth or nostalgia (子供は遊ぶものだ / よく遊んだものだ). 〜もん is the casual reason particle (だって〜もん)."
   },
   {
-    "pattern": "〜ても",
-    "explanation": "Even if X. Te-form + も (ても / でも); the result stays the same regardless."
+    "pattern": "〜ふりをする",
+    "explanation": "Pretend to X: 寝ているふりをする。 Plain form + ふりをする."
   },
   {
-    "pattern": "〜ずに",
-    "explanation": "Without doing X. Negative stem + ずに; する becomes せずに. Same meaning as 〜ないで but more formal."
+    "pattern": "〜せいで / 〜おかげで",
+    "explanation": "Because of X: せい = blaming, bad result (彼のせいで遅れた); おかげで = thanks to, good result (先生のおかげで合格した)."
   },
   {
-    "pattern": "〜ないで",
-    "explanation": "Without doing X / please don't do X. Negative plain form + で; softer than 〜てはいけない."
+    "pattern": "〜とおりに",
+    "explanation": "As / in the way that X: 言われたとおりにする。 Verb past or noun の + とおり(に)."
+  },
+  {
+    "pattern": "〜ものの",
+    "explanation": "Although X, ...: 買ったものの、使っていない。"
+  },
+  {
+    "pattern": "〜ものだから / 〜もので",
+    "explanation": "Because (a self-justifying excuse): 時間がなかったものですから。 Polite excuse tone."
+  },
+  {
+    "pattern": "〜うえに",
+    "explanation": "On top of that / besides X: 安いうえにおいしい。"
+  },
+  {
+    "pattern": "〜くせに",
+    "explanation": "Even though X (criticizing): 知っているくせに教えてくれない。"
+  },
+  {
+    "pattern": "〜わりに",
+    "explanation": "Considering X / for X (expectations not met): 値段のわりにおいしい。"
+  },
+  {
+    "pattern": "〜にしては",
+    "explanation": "For X / considering X (unexpected): 子供にしては上手だ。"
+  },
+  {
+    "pattern": "〜かわりに",
+    "explanation": "Instead of X / in exchange for X: 手伝うかわりに、昼ごはんをおごって。"
+  },
+  {
+    "pattern": "〜ばかりに",
+    "explanation": "Just because of X (unfortunate result): 嘘をついたばかりに信用を失った。"
+  },
+  {
+    "pattern": "〜である / 〜であります",
+    "explanation": "Formal written copula (だ → である) and spoken formal であります. Used in essays, news, and speeches."
+  },
+  {
+    "pattern": "〜でございます",
+    "explanation": "Honorific polite copula: です → でございます (customer service): こちらが受付でございます。"
+  },
+  {
+    "pattern": "〜において / 〜における",
+    "explanation": "In / at / on (formal で): 会議において, 日本における教育. Locations and situations in written text."
+  },
+  {
+    "pattern": "〜に関して / 〜に関する",
+    "explanation": "Concerning X (formal について): 環境問題に関して意見を述べる。"
+  },
+  {
+    "pattern": "〜に際して / 〜にあたって",
+    "explanation": "On the occasion of X / when about to X (formal): 入学に際して."
+  },
+  {
+    "pattern": "〜を問わず",
+    "explanation": "Regardless of X: 年齢を問わず参加できる。"
+  },
+  {
+    "pattern": "〜に基づいて",
+    "explanation": "Based on X: 調査結果に基づいて決定した。"
+  },
+  {
+    "pattern": "〜をはじめ",
+    "explanation": "Starting with X / X and others: 社長をはじめ、社員全員が参加した。"
+  },
+  {
+    "pattern": "〜ねばならない / 〜ぬ",
+    "explanation": "Literary forms: ねばならない = なければならない; ぬ = ない (知らぬ). Seen in formal writing and set phrases."
+  },
+  {
+    "pattern": "〜べきではない",
+    "explanation": "Should not do X. Dictionary form + べきではない (する → すべき)."
+  },
+  {
+    "pattern": "〜ことだ (advice)",
+    "explanation": "You should X (advice from experience): 毎日練習することだ。 Plain verb + ことだ."
+  },
+  {
+    "pattern": "〜たらどう(ですか)",
+    "explanation": "How about X? / Why don't you ...? Past plain + らどう: 先生に聞いたらどう?"
+  },
+  {
+    "pattern": "〜にすぎない",
+    "explanation": "Is nothing more than X / merely: 噂にすぎない。"
+  },
+  {
+    "pattern": "〜でも (even / or something)",
+    "explanation": "Noun + でも = \"or something like\" (お茶でも飲もう) or \"even\" (子供でもできる). Not the same as the concessive 〜ても."
+  },
+  {
+    "pattern": "〜だって",
+    "explanation": "Even X / casual \"but, because\" starter: 子供だってできる。 Also used to begin an excuse."
+  },
+  {
+    "pattern": "〜ようものなら",
+    "explanation": "If one were to do X (dire consequence follows): 遅れようものなら、怒られる。"
+  },
+  {
+    "pattern": "〜ものなら",
+    "explanation": "If one could X (a nearly impossible wish): できるものなら、やってみたい。"
+  },
+  {
+    "pattern": "〜がる",
+    "explanation": "Shows outward signs of a feeling: 寒がる, うれしがる. い-adjective stem or desire word + がる, for third persons."
+  },
+  {
+    "pattern": "〜ぶる / 〜めく",
+    "explanation": "ぶる = act as if X (偉ぶる, 知ったかぶる); めく = take on the air of X (春めく). Literary suffixes."
+  },
+  {
+    "pattern": "〜つつある",
+    "explanation": "Is in the process of becoming X: 減りつつある。 Stem + つつある. Written."
+  },
+  {
+    "pattern": "〜てくる / 〜ていく",
+    "explanation": "Direction in time and space: 〜てくる = come about / do and come back (暖かくなってきた); 〜ていく = continue from now (増えていく)."
+  },
+  {
+    "pattern": "〜えない / 〜得ない",
+    "explanation": "Cannot possibly X (〜えない) or can X (〜える): ありえない (impossible), 起こりうる (may happen). Written. Reading えない / うる."
+  },
+  {
+    "pattern": "〜かねる / 〜かねない",
+    "explanation": "かねる = unable to X (polite refusal); かねない = might well do X (bad result): 彼なら言いかねない。"
+  },
+  {
+    "pattern": "〜ようがない / 〜ようもない",
+    "explanation": "There's no way to X: 連絡のしようがない。 Stem + ようがない."
+  },
+  {
+    "pattern": "〜っこない",
+    "explanation": "There's no way X: できっこない。 Casual, stem + っこない."
+  },
+  {
+    "pattern": "〜きれない / 〜きる",
+    "explanation": "Stem + きる = do completely (使いきる); 〜きれない = cannot finish (食べきれない)."
+  },
+  {
+    "pattern": "〜どころではない",
+    "explanation": "No time for X / far from X: 今は遊ぶどころではない。"
+  },
+  {
+    "pattern": "〜ないわけにはいかない",
+    "explanation": "Cannot not do X (obligation): 行かないわけにはいかない。 Double negative of わけにはいかない."
+  },
+  {
+    "pattern": "〜傾向がある",
+    "explanation": "Has a tendency to X: 太る傾向がある。"
+  },
+  {
+    "pattern": "〜つつ / 〜ながらも",
+    "explanation": "Although X: 知りつつ言わない。 Contrast ながら (simultaneous)."
+  },
+  {
+    "pattern": "〜だらけ / 〜まみれ / 〜ずくめ",
+    "explanation": "Covered in X: 間違いだらけ (full of mistakes); 泥まみれ (covered in mud); 黒ずくめ (all in black). Noun + suffix."
+  },
+  {
+    "pattern": "〜(よ)うか〜まいか / 〜(よ)うか〜ないか",
+    "explanation": "Whether to X or not: 行こうか行くまいか迷った。"
+  },
+  {
+    "pattern": "〜(よ)うが〜まいが",
+    "explanation": "Whether or not X (it doesn't matter): 雨が降ろうが降るまいが行く。"
+  },
+  {
+    "pattern": "〜(よ)うにも〜ない",
+    "explanation": "Even if I wanted to X, I can't: 行こうにも行けない。"
+  },
+  {
+    "pattern": "〜(よ)うではないか",
+    "explanation": "Let's X (rousing, formal): 頑張ろうではないか。"
+  },
+  {
+    "pattern": "〜んばかり(に)",
+    "explanation": "As if about to X: 泣かんばかりだ。 Negative stem ん + ばかり."
+  },
+  {
+    "pattern": "〜か〜ないかのうちに",
+    "explanation": "Right as X happens: 家を出るか出ないかのうちに雨が降った。"
+  },
+  {
+    "pattern": "〜や否や",
+    "explanation": "The instant X (literary): 席に着くや否や。"
+  },
+  {
+    "pattern": "〜が早いか",
+    "explanation": "No sooner had X than Y (literary): 座るが早いか寝てしまった。"
+  },
+  {
+    "pattern": "〜なり",
+    "explanation": "As soon as X: 帰るなり寝た。 Also: either X or Y, about to X."
+  },
+  {
+    "pattern": "〜そばから",
+    "explanation": "No sooner do I X than it undoes: 覚えるそばから忘れる。"
+  },
+  {
+    "pattern": "〜か否か",
+    "explanation": "Whether or not X (formal かどうか): 参加するか否か。"
+  },
+  {
+    "pattern": "〜といっても",
+    "explanation": "Although they say X / even though: 泳げるといっても、少しだけだ。"
+  },
+  {
+    "pattern": "〜からといって",
+    "explanation": "Just because X (doesn't mean Y): 高いからといって良いとは限らない。"
+  },
+  {
+    "pattern": "〜とは限らない",
+    "explanation": "Not necessarily X: 金持ちが幸せとは限らない。"
+  },
+  {
+    "pattern": "〜ところで",
+    "explanation": "Even if X (it's pointless), or \"by the way\": 今さら謝ったところで遅い。"
+  },
+  {
+    "pattern": "〜にせよ / 〜にしろ",
+    "explanation": "Even if / whether X: 何にせよ、頑張ろう。"
+  },
+  {
+    "pattern": "〜はともかく",
+    "explanation": "Setting X aside: 味はともかく、見た目はいい。"
+  },
+  {
+    "pattern": "〜を通して / 〜を通じて",
+    "explanation": "Through / via X; throughout a period: 一年を通して暖かい。"
+  },
+  {
+    "pattern": "〜上(で)",
+    "explanation": "Upon doing / in terms of X: 確認した上で, 仕事の上で."
+  },
+  {
+    "pattern": "〜ことなく",
+    "explanation": "Without doing X (literary): 休むことなく働いた。"
+  },
+  {
+    "pattern": "〜かと思うと",
+    "explanation": "No sooner had I thought X than Y (sudden change): 泣いたかと思うと笑っている。"
+  },
+  {
+    "pattern": "〜といえども",
+    "explanation": "Even though / even if X (formal): 子供といえども責任がある。"
   }
 ]

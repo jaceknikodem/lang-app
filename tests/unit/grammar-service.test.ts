@@ -8,6 +8,8 @@ import type {
 
 const fakeAudio = jest.fn(async (text: string) => `audio/${text}.mp3`);
 
+const japanese = async () => 'japanese';
+
 beforeEach(() => {
   fakeAudio.mockClear();
 });
@@ -50,9 +52,10 @@ function makeStore(patterns: GrammarPattern[], introducedToday = 0) {
     getExamplesMissingPronunciation: jest.fn(),
     setExamplePronunciation: jest.fn(),
     getPattern: async (id) => patterns.find((p) => p.id === id) ?? null,
-    getDuePatterns: async (at, limit) =>
+    getDuePatterns: async (_language, at, limit) =>
       patterns.filter((p) => p.lastReview && p.nextDue <= at).slice(0, limit),
-    getNewPatterns: async (limit) => patterns.filter((p) => !p.lastReview).slice(0, limit),
+    getNewPatterns: async (_language, limit) =>
+      patterns.filter((p) => !p.lastReview).slice(0, limit),
     countPatternsIntroducedSince: async () => introducedToday,
     pickExample: async (id) => examples.find((e) => e.patternId === id) ?? null,
     setExampleAudioPath: async (id, path) => {
@@ -83,7 +86,7 @@ describe('GrammarService.getNextCard', () => {
     const fresh = pattern(2);
     const { store, shown } = makeStore([fresh, due]);
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
     expect(result.status).toBe('card');
     if (result.status === 'card') {
@@ -97,7 +100,7 @@ describe('GrammarService.getNextCard', () => {
   it('introduces a new pattern when nothing is due', async () => {
     const { store } = makeStore([pattern(1), pattern(2)]);
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
     expect(result.status).toBe('card');
     if (result.status === 'card') {
@@ -109,7 +112,7 @@ describe('GrammarService.getNextCard', () => {
   it('stops introducing new patterns after the daily cap', async () => {
     const { store } = makeStore([pattern(1)], NEW_PATTERNS_PER_DAY);
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
     expect(result).toEqual({ status: 'done' });
   });
@@ -118,7 +121,9 @@ describe('GrammarService.getNextCard', () => {
     const later = pattern(1, { lastReview: now, nextDue: new Date(now.getTime() + 3 * day) });
     const { store } = makeStore([later]);
 
-    expect(await new GrammarService(store, fakeAudio).getNextCard(now)).toEqual({ status: 'done' });
+    expect(await new GrammarService(store, fakeAudio, japanese).getNextCard(now)).toEqual({
+      status: 'done',
+    });
   });
 
   it('picks the most overdue/hardest due pattern first', async () => {
@@ -132,7 +137,7 @@ describe('GrammarService.getNextCard', () => {
     });
     const { store } = makeStore([mild, overdue]);
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
     expect(result.status === 'card' && result.card.patternId).toBe(2);
   });
@@ -142,9 +147,9 @@ describe('GrammarService.getNextCard audio', () => {
   it('generates Japanese audio for an example without it, stores the path and returns it', async () => {
     const { store, audioPaths } = makeStore([pattern(1)]);
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
-    expect(fakeAudio).toHaveBeenCalledWith('ja-1');
+    expect(fakeAudio).toHaveBeenCalledWith('ja-1', 'japanese');
     expect(audioPaths.get(10)).toBe('audio/ja-1.mp3');
     expect(result.status === 'card' && result.card.example.audioPath).toBe('audio/ja-1.mp3');
   });
@@ -153,7 +158,7 @@ describe('GrammarService.getNextCard audio', () => {
     const { store, examples } = makeStore([pattern(1)]);
     examples[0].audioPath = 'audio/existing.mp3';
 
-    const result = await new GrammarService(store, fakeAudio).getNextCard(now);
+    const result = await new GrammarService(store, fakeAudio, japanese).getNextCard(now);
 
     expect(fakeAudio).not.toHaveBeenCalled();
     expect(result.status === 'card' && result.card.example.audioPath).toBe('audio/existing.mp3');
@@ -165,7 +170,7 @@ describe('GrammarService.getNextCard audio', () => {
       throw new Error('tts down');
     });
 
-    const result = await new GrammarService(store, failing).getNextCard(now);
+    const result = await new GrammarService(store, failing, japanese).getNextCard(now);
 
     expect(result.status).toBe('card');
     expect(result.status === 'card' && result.card.example.audioPath).toBeUndefined();
@@ -173,10 +178,32 @@ describe('GrammarService.getNextCard audio', () => {
   });
 });
 
+describe('GrammarService language filtering', () => {
+  it('asks the store only for the current language', async () => {
+    const { store } = makeStore([]);
+    const due = jest.spyOn(store, 'getDuePatterns');
+    const introduced = jest.spyOn(store, 'countPatternsIntroducedSince');
+    const fresh = jest.spyOn(store, 'getNewPatterns');
+    const service = new GrammarService(store, fakeAudio, async () => 'polish');
+
+    await service.getNextCard(now);
+    await service.getStats(now);
+    await service.getSkippedPatterns();
+    await service.seedPatterns([], 'italian');
+
+    expect(due).toHaveBeenCalledWith('polish', now, expect.any(Number));
+    expect(introduced).toHaveBeenCalledWith('polish', expect.any(Date));
+    expect(fresh).toHaveBeenCalledWith('polish', 1);
+    expect(store.getStats).toHaveBeenCalledWith('polish', now, expect.any(Date));
+    expect(store.getSkippedPatterns).toHaveBeenCalledWith('polish');
+    expect(store.upsertPatterns).toHaveBeenCalledWith([], 'italian');
+  });
+});
+
 describe('GrammarService skipping', () => {
   it('hides a pattern permanently and can restore it', async () => {
     const { store } = makeStore([pattern(1)]);
-    const service = new GrammarService(store, fakeAudio);
+    const service = new GrammarService(store, fakeAudio, japanese);
 
     await service.skipPattern(1);
     expect(store.setPatternSkipped).toHaveBeenCalledWith(1, true);
@@ -189,7 +216,7 @@ describe('GrammarService skipping', () => {
     const { store } = makeStore([]);
     (store.getSkippedPatterns as jest.Mock).mockResolvedValue([{ id: 4, pattern: '〜ば' }]);
 
-    expect(await new GrammarService(store, fakeAudio).getSkippedPatterns()).toEqual([
+    expect(await new GrammarService(store, fakeAudio, japanese).getSkippedPatterns()).toEqual([
       { id: 4, pattern: '〜ば' },
     ]);
   });
@@ -199,7 +226,7 @@ describe('GrammarService.submitReview', () => {
   it('schedules a first review in the future and logs it', async () => {
     const { store, schedules, reviews } = makeStore([pattern(1)]);
 
-    await new GrammarService(store, fakeAudio).submitReview(1, 10, 3, now);
+    await new GrammarService(store, fakeAudio, japanese).submitReview(1, 10, 3, now);
 
     const update = schedules.get(1);
     expect(update).toBeDefined();
@@ -219,8 +246,8 @@ describe('GrammarService.submitReview', () => {
     const a = makeStore([reviewed]);
     const b = makeStore([reviewed]);
 
-    await new GrammarService(a.store, fakeAudio).submitReview(1, 10, 0, now);
-    await new GrammarService(b.store, fakeAudio).submitReview(1, 10, 3, now);
+    await new GrammarService(a.store, fakeAudio, japanese).submitReview(1, 10, 0, now);
+    await new GrammarService(b.store, fakeAudio, japanese).submitReview(1, 10, 3, now);
 
     expect(a.schedules.get(1)!.nextDue.getTime()).toBeLessThan(
       b.schedules.get(1)!.nextDue.getTime()
@@ -229,8 +256,8 @@ describe('GrammarService.submitReview', () => {
 
   it('rejects an unknown pattern', async () => {
     const { store } = makeStore([]);
-    await expect(new GrammarService(store, fakeAudio).submitReview(99, 1, 2, now)).rejects.toThrow(
-      /99/
-    );
+    await expect(
+      new GrammarService(store, fakeAudio, japanese).submitReview(99, 1, 2, now)
+    ).rejects.toThrow(/99/);
   });
 });

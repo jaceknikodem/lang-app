@@ -47,6 +47,7 @@ import './quiz-mode.js';
 import './dialog-mode.js';
 import './flow-mode.js';
 import './grammar-mode.js';
+import { GrammarAvailabilityController } from './grammar-availability-controller.js';
 import './settings-panel.js';
 import './language-assessment.js';
 import './toggle-switch.js';
@@ -73,6 +74,11 @@ export class AppRoot extends LitElement {
 
   @state()
   private proficiencyScores: Map<string, number> = new Map();
+
+  private readonly grammarAvailability = new GrammarAvailabilityController(
+    this,
+    () => this.languageDataState.currentLanguage
+  );
 
   private routerUnsubscribe?: () => void;
   private keyboardUnsubscribe?: () => void;
@@ -767,7 +773,7 @@ export class AppRoot extends LitElement {
                     >
                       Dialog
                     </button>
-                    ${this.languageDataState.currentLanguage?.toLowerCase() === 'japanese'
+                    ${this.grammarAvailability.available
                       ? html`
                           <button
                             class="nav-button ${router.isCurrentMode('grammar') ? 'active' : ''}"
@@ -979,7 +985,7 @@ export class AppRoot extends LitElement {
         return html`<dialog-mode></dialog-mode>`;
 
       case 'grammar':
-        return html`<grammar-mode></grammar-mode>`;
+        return this.grammarAvailability.available ? html`<grammar-mode></grammar-mode>` : '';
 
       case 'settings':
         return html`<settings-panel></settings-panel>`;

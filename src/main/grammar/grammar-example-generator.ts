@@ -5,6 +5,7 @@
  * doesn't abandon a long batch run; the report tells the caller what to retry.
  */
 
+import { BUNDLED_GRAMMAR_LANGUAGE } from '../../shared/types/grammar.js';
 import type { GrammarExampleDraft, GrammarStore } from '../../shared/types/grammar.js';
 import { getLogger } from '../utils/logger.js';
 import { Logger } from '../../shared/utils/logger.js';
@@ -44,7 +45,7 @@ export class GrammarExampleGenerator {
     maxPerRequest: number
   ): Promise<GrammarExampleFillReport> {
     const report: GrammarExampleFillReport = { generated: 0, failed: [] };
-    const counts = await this.store.getPatternExampleCounts();
+    const counts = await this.store.getPatternExampleCounts(BUNDLED_GRAMMAR_LANGUAGE);
 
     for (const { patternId, pattern, explanation, exampleCount } of counts) {
       const missing = targetPerPattern - exampleCount;
@@ -80,14 +81,14 @@ export class GrammarExampleGenerator {
    */
   async fillMissingPronunciations(batchSize: number): Promise<GrammarExampleFillReport> {
     const report: GrammarExampleFillReport = { generated: 0, failed: [] };
-    const missing = await this.store.getExamplesMissingPronunciation();
+    const missing = await this.store.getExamplesMissingPronunciation(BUNDLED_GRAMMAR_LANGUAGE);
 
     for (let start = 0; start < missing.length; start += batchSize) {
       const batch = missing.slice(start, start + batchSize);
       try {
         const readings = await this.source.convertToPronunciation(
           batch.map((example) => example.ja),
-          'japanese'
+          BUNDLED_GRAMMAR_LANGUAGE
         );
         for (const [i, example] of batch.entries()) {
           const reading = readings[i]?.trim();

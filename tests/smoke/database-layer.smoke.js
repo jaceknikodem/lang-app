@@ -155,12 +155,23 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
   // --- grammar patterns
   const g = db.grammar;
   const gNow = new Date('2026-03-10T12:00:00Z');
-  await g.upsertPatterns([
-    { pattern: 'たことがある', explanation: 'have done X' },
-    { pattern: 'ないといけない', explanation: 'must do X' },
-  ]);
+  await g.upsertPatterns(
+    [
+      { pattern: 'たことがある', explanation: 'have done X' },
+      { pattern: 'ないといけない', explanation: 'must do X' },
+    ],
+    'japanese'
+  );
+  await ok('grammar: patterns are labelled japanese', () =>
+    g.query('read grammar language', (raw) =>
+      raw
+        .prepare('SELECT language FROM grammar_patterns')
+        .all()
+        .every((row) => row.language === 'japanese')
+    )
+  );
   await ok('grammar: patterns without examples are not practisable', async () => {
-    return (await g.getNewPatterns(10)).length === 0;
+    return (await g.getNewPatterns('japanese', 10)).length === 0;
   });
   const [gp1, gp2] = await (async () => {
     // Patterns have no examples yet, so look them up through getPattern.
@@ -180,11 +191,11 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
         pronunciation: 'しゅくだい を しない と いけない。',
       },
     ]);
-    const missing = await g.getExamplesMissingPronunciation();
+    const missing = await g.getExamplesMissingPronunciation('japanese');
     const stored = (await g.pickExample(gp2.id)).pronunciation;
     const target = missing.find((m) => m.ja.startsWith('行かない'));
     await g.setExamplePronunciation(target.id, 'いかない と いけない。');
-    const after = await g.getExamplesMissingPronunciation();
+    const after = await g.getExamplesMissingPronunciation('japanese');
     return (
       missing.every((m) => !m.ja.startsWith('宿題')) &&
       (stored === undefined || typeof stored === 'string') &&
@@ -192,11 +203,11 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
     );
   });
   await ok('grammar: new patterns listed in seed order', async () => {
-    const fresh = await g.getNewPatterns(10);
+    const fresh = await g.getNewPatterns('japanese', 10);
     return fresh.length === 2 && fresh[0].id === gp1.id;
   });
   await ok('grammar: upsert keeps schedule and updates explanation', async () => {
-    await g.upsertPatterns([{ pattern: 'たことがある', explanation: 'edited' }]);
+    await g.upsertPatterns([{ pattern: 'たことがある', explanation: 'edited' }], 'japanese');
     return (await g.getPattern(gp1.id)).explanation === 'edited';
   });
   await ok('grammar: example rotation prefers never-shown', async () => {
@@ -219,21 +230,29 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
       fsrsLapses: 0,
       fsrsLastRating: 3,
     });
-    const fresh = await g.getNewPatterns(10);
-    const dueNow = await g.getDuePatterns(gNow, 10);
-    const dueLater = await g.getDuePatterns(new Date(gNow.getTime() + 6 * 86400000), 10);
+    const fresh = await g.getNewPatterns('japanese', 10);
+    const dueNow = await g.getDuePatterns('japanese', gNow, 10);
+    const dueLater = await g.getDuePatterns(
+      'japanese',
+      new Date(gNow.getTime() + 6 * 86400000),
+      10
+    );
     return fresh.length === 1 && dueNow.length === 0 && dueLater.length === 1;
   });
   await ok('grammar: skipped patterns leave new/due queues and can be restored', async () => {
     await g.setPatternSkipped(gp2.id, true); // never reviewed, so it was a "new" pattern
-    const freshWhileSkipped = await g.getNewPatterns(10);
-    const skipped = await g.getSkippedPatterns();
-    const stats = await g.getStats(gNow, new Date('2026-03-10T00:00:00Z'));
+    const freshWhileSkipped = await g.getNewPatterns('japanese', 10);
+    const skipped = await g.getSkippedPatterns('japanese');
+    const stats = await g.getStats('japanese', gNow, new Date('2026-03-10T00:00:00Z'));
     await g.setPatternSkipped(gp1.id, true); // reviewed, due later
-    const dueWhileSkipped = await g.getDuePatterns(new Date(gNow.getTime() + 6 * 86400000), 10);
+    const dueWhileSkipped = await g.getDuePatterns(
+      'japanese',
+      new Date(gNow.getTime() + 6 * 86400000),
+      10
+    );
     await g.setPatternSkipped(gp1.id, false);
     await g.setPatternSkipped(gp2.id, false);
-    const restoredNew = await g.getNewPatterns(10);
+    const restoredNew = await g.getNewPatterns('japanese', 10);
     return (
       freshWhileSkipped.length === 0 &&
       skipped.length === 1 &&
@@ -245,13 +264,31 @@ const { SQLiteDatabaseLayer } = require('../../dist/main/main/database/database-
     );
   });
   await ok('grammar: stats and introduced-today count', async () => {
-    const stats = await g.getStats(gNow, new Date('2026-03-10T00:00:00Z'));
+    const stats = await g.getStats('japanese', gNow, new Date('2026-03-10T00:00:00Z'));
     return (
       stats.totalPatterns === 2 &&
       stats.practisablePatterns === 2 &&
       stats.newCount === 1 &&
       stats.newIntroducedToday === 1 &&
       stats.dueCount === 0
+    );
+  });
+
+  await ok('grammar: queries ignore other languages', async () => {
+    const later = new Date('2027-01-01T00:00:00Z');
+    const since = new Date('2026-03-10T00:00:00Z');
+    const stats = await g.getStats('polish', later, since);
+    await g.setPatternSkipped(gp2.id, true);
+    const skipped = await g.getSkippedPatterns('polish');
+    await g.setPatternSkipped(gp2.id, false);
+    return (
+      stats.totalPatterns === 0 &&
+      stats.newIntroducedToday === 0 &&
+      skipped.length === 0 &&
+      (await g.getNewPatterns('polish', 10)).length === 0 &&
+      (await g.getDuePatterns('polish', later, 10)).length === 0 &&
+      (await g.getPatternExampleCounts('polish')).length === 0 &&
+      (await g.getExamplesMissingPronunciation('polish')).length === 0
     );
   });
 

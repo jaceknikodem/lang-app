@@ -17,6 +17,7 @@ import { AudioService } from './audio/audio-service.js';
 import { SRSService } from './srs/srs-service.js';
 import { GrammarService } from './grammar/grammar-service.js';
 import { loadBundledGrammarPatterns } from './grammar/grammar-patterns.js';
+import { BUNDLED_GRAMMAR_LANGUAGE } from '../shared/types/grammar.js';
 import { LifecycleManager, UpdateManager } from './lifecycle/index.js';
 import { LLM_CONFIG } from '../shared/constants/index.js';
 import { serviceConfig, testingConfig, env, appConfig } from '../shared/config/index.js';
@@ -230,10 +231,12 @@ async function initializeServices(): Promise<void> {
     srsService = new SRSService(databaseLayer);
     logger.info('SRS service initialized successfully');
 
-    grammarService = new GrammarService(databaseLayer.grammar, (text) =>
-      audioService!.generateAudio(text, 'japanese')
+    grammarService = new GrammarService(
+      databaseLayer.grammar,
+      (text, language) => audioService!.generateAudio(text, language),
+      () => databaseLayer!.getCurrentLanguage()
     );
-    await grammarService.seedPatterns(loadBundledGrammarPatterns());
+    await grammarService.seedPatterns(loadBundledGrammarPatterns(), BUNDLED_GRAMMAR_LANGUAGE);
 
     wordGenerationRunner = new WordGenerationRunner({
       database: databaseLayer,

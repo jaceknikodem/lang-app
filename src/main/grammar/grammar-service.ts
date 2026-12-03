@@ -10,6 +10,7 @@ import { startOfDay } from 'date-fns';
 import { FsrsEngine } from '../srs/fsrs-engine.js';
 import { SchedulerEngine } from '../srs/engine.js';
 import {
+  GrammarExample,
   GrammarNextCardResult,
   GrammarPattern,
   GrammarPatternSeed,
@@ -26,8 +27,8 @@ import { Logger } from '../../shared/utils/logger.js';
 export const NEW_PATTERNS_PER_DAY = 5;
 const DUE_CANDIDATE_LIMIT = 20;
 
-/** Synthesises speech for a Japanese sentence and returns the stored (relative) audio path. */
-export type GrammarAudioGenerator = (text: string) => Promise<string>;
+/** Synthesises speech for a sentence and returns the stored (relative) audio path. */
+export type GrammarAudioGenerator = (text: string, language: string) => Promise<string>;
 
 export class GrammarService {
   private readonly logger: Logger;
@@ -35,19 +36,21 @@ export class GrammarService {
   constructor(
     private readonly store: GrammarStore,
     private readonly generateAudio: GrammarAudioGenerator,
+    private readonly getLanguage: () => Promise<string>,
     private readonly engine: SchedulerEngine = new FsrsEngine()
   ) {
     this.logger = getLogger();
   }
 
   /** Idempotent: keeps learner schedules, refreshes explanations from the JSON. */
-  async seedPatterns(seeds: GrammarPatternSeed[]): Promise<void> {
-    await this.store.upsertPatterns(seeds);
-    this.logger.info('Grammar patterns seeded', { count: seeds.length });
+  async seedPatterns(seeds: GrammarPatternSeed[], language: string): Promise<void> {
+    await this.store.upsertPatterns(seeds, language);
+    this.logger.info('Grammar patterns seeded', { count: seeds.length, language });
   }
 
   async getNextCard(now: Date = new Date()): Promise<GrammarNextCardResult> {
-    const next = await this.chooseNextPattern(now);
+    const language = await this.getLanguage();
+    const next = await this.chooseNextPattern(language, now);
     if (!next) {
       return { status: 'done' };
     }
@@ -57,7 +60,7 @@ export class GrammarService {
       throw new Error(`Grammar pattern ${next.pattern.id} has no examples`);
     }
     await this.store.markExampleShown(example.id, now);
-    const audioPath = await this.ensureAudio(example.id, example.ja, example.audioPath);
+    const audioPath = await this.ensureAudio(example, language);
 
     return {
       status: 'card',
@@ -104,11 +107,11 @@ export class GrammarService {
   }
 
   async getSkippedPatterns(): Promise<GrammarSkippedPattern[]> {
-    return this.store.getSkippedPatterns();
+    return this.store.getSkippedPatterns(await this.getLanguage());
   }
 
   async getStats(now: Date = new Date()): Promise<GrammarStats> {
-    return this.store.getStats(now, startOfDay(now));
+    return this.store.getStats(await this.getLanguage(), now, startOfDay(now));
   }
 
   /**
@@ -117,15 +120,14 @@ export class GrammarService {
    * card is shown without sound and generation is retried the next time it appears.
    */
   private async ensureAudio(
-    exampleId: number,
-    text: string,
-    existing: string | undefined
+    { id: exampleId, ja, audioPath: existing }: GrammarExample,
+    language: string
   ): Promise<string | undefined> {
     if (existing) {
       return existing;
     }
     try {
-      const audioPath = await this.generateAudio(text);
+      const audioPath = await this.generateAudio(ja, language);
       await this.store.setExampleAudioPath(exampleId, audioPath);
       return audioPath;
     } catch (error) {
@@ -138,18 +140,22 @@ export class GrammarService {
   }
 
   private async chooseNextPattern(
+    language: string,
     now: Date
   ): Promise<{ pattern: GrammarPattern; isNew: boolean } | null> {
-    const due = await this.store.getDuePatterns(now, DUE_CANDIDATE_LIMIT);
+    const due = await this.store.getDuePatterns(language, now, DUE_CANDIDATE_LIMIT);
     if (due.length > 0) {
       return { pattern: this.engine.sortByPriority(due, now)[0], isNew: false };
     }
 
-    const introducedToday = await this.store.countPatternsIntroducedSince(startOfDay(now));
+    const introducedToday = await this.store.countPatternsIntroducedSince(
+      language,
+      startOfDay(now)
+    );
     if (introducedToday >= NEW_PATTERNS_PER_DAY) {
       return null;
     }
-    const [fresh] = await this.store.getNewPatterns(1);
+    const [fresh] = await this.store.getNewPatterns(language, 1);
     return fresh ? { pattern: fresh, isNew: true } : null;
   }
 }

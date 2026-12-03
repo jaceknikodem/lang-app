@@ -224,6 +224,8 @@ export function initializeSchema(db: Database.Database): void {
   // Added after the table existed; keeps databases created before pronunciation was stored working.
   addColumnIfNotExists(db, 'grammar_examples', 'pronunciation', 'TEXT');
   addColumnIfNotExists(db, 'grammar_patterns', 'skipped', 'BOOLEAN DEFAULT FALSE');
+  // The default also backfills existing rows: every pattern so far is Japanese.
+  addColumnIfNotExists(db, 'grammar_patterns', 'language', "TEXT NOT NULL DEFAULT 'japanese'");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS grammar_reviews (

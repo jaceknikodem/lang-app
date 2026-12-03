@@ -11,6 +11,7 @@ import { SQLiteDatabaseLayer } from '../database/database-layer.js';
 import { GrammarExampleGenerator } from '../grammar/grammar-example-generator.js';
 import { loadBundledGrammarPatterns } from '../grammar/grammar-patterns.js';
 import { createLlmClientFromSettings } from './script-llm.js';
+import { BUNDLED_GRAMMAR_LANGUAGE } from '../../shared/types/grammar.js';
 
 const DB_PATH = join(
   os.homedir(),
@@ -36,7 +37,7 @@ async function main() {
   await db.initialize();
 
   // Audio is generated lazily during practice, never while seeding.
-  await db.grammar.upsertPatterns(loadBundledGrammarPatterns());
+  await db.grammar.upsertPatterns(loadBundledGrammarPatterns(), BUNDLED_GRAMMAR_LANGUAGE);
 
   const { llmClient, provider } = await createLlmClientFromSettings(db);
   console.log(`Provider: ${provider} | Target: ${target} examples per pattern\n`);

@@ -4,6 +4,9 @@
 
 import { z } from 'zod';
 
+/** Language of the bundled pattern list and of the example generation prompt. */
+export const BUNDLED_GRAMMAR_LANGUAGE = 'japanese';
+
 export type GrammarRecall = 0 | 1 | 2 | 3;
 
 export const GrammarRecallSchema = z.union([
@@ -96,23 +99,25 @@ export interface GrammarScheduleUpdate {
 
 /** Persistence operations the grammar feature needs. Implemented by `GrammarRepository`. */
 export interface GrammarStore {
-  upsertPatterns(patterns: GrammarPatternSeed[]): Promise<void>;
+  upsertPatterns(patterns: GrammarPatternSeed[], language: string): Promise<void>;
   insertExamples(patternId: number, examples: GrammarExampleDraft[]): Promise<void>;
   getPattern(patternId: number): Promise<GrammarPattern | null>;
-  getPatternExampleCounts(): Promise<
+  getPatternExampleCounts(
+    language: string
+  ): Promise<
     Array<{ patternId: number; pattern: string; explanation: string; exampleCount: number }>
   >;
   /** Reviewed patterns whose `next_due` has passed and that have examples. */
-  getDuePatterns(now: Date, limit: number): Promise<GrammarPattern[]>;
+  getDuePatterns(language: string, now: Date, limit: number): Promise<GrammarPattern[]>;
   /** Never-reviewed patterns that have examples, in seed order. */
-  getNewPatterns(limit: number): Promise<GrammarPattern[]>;
-  countPatternsIntroducedSince(since: Date): Promise<number>;
+  getNewPatterns(language: string, limit: number): Promise<GrammarPattern[]>;
+  countPatternsIntroducedSince(language: string, since: Date): Promise<number>;
   /** Random example, preferring never-shown, then least recently shown. */
   pickExample(patternId: number): Promise<GrammarExample | null>;
-  getExamplesMissingPronunciation(): Promise<Array<{ id: number; ja: string }>>;
+  getExamplesMissingPronunciation(language: string): Promise<Array<{ id: number; ja: string }>>;
   setExamplePronunciation(exampleId: number, pronunciation: string): Promise<void>;
   setPatternSkipped(patternId: number, skipped: boolean): Promise<void>;
-  getSkippedPatterns(): Promise<GrammarSkippedPattern[]>;
+  getSkippedPatterns(language: string): Promise<GrammarSkippedPattern[]>;
   markExampleShown(exampleId: number, at: Date): Promise<void>;
   setExampleAudioPath(exampleId: number, audioPath: string): Promise<void>;
   updatePatternSchedule(patternId: number, update: GrammarScheduleUpdate): Promise<void>;
@@ -122,7 +127,7 @@ export interface GrammarStore {
     recall: GrammarRecall,
     at: Date
   ): Promise<void>;
-  getStats(now: Date, introducedSince: Date): Promise<GrammarStats>;
+  getStats(language: string, now: Date, introducedSince: Date): Promise<GrammarStats>;
 }
 
 /** Renderer-facing API exposed as `window.electronAPI.grammar`. */
